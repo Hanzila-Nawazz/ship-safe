@@ -38,16 +38,18 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### A3. Demonstrate and package Assignment 2
 
-**Status:** Submission package reorganized and rechecked on 2026-12-10. `submission/Assignment2_Submission.zip` contains the user's edited Word report and current source files; 10 rules and 15 examples pass after fresh extraction. Awaiting user approval, a visual page check in Word, and LMS upload.
+**Status:** Completed and submitted, as confirmed by Hanzila. The repository retains the DSL rules, examples, checker, and documentation; the local report and ZIP were removed after submission.
 
-- [ ] Add one sample event and expected decision for each of the ten rules, plus an unknown-failure example that should escalate.
-- [ ] Add a short README explaining what the language is, its syntax, the ten cases, and how the rules fit the final agent. This is supporting explanation, **not a report required by the handout**.
-- [ ] Check every rule against its sample and review spelling, syntax consistency, and the submission files. If time allows, add a small parser/validation command; the ten rules and examples take priority.
+- [x] Add one sample event and expected decision for each of the ten rules, plus an unknown-failure example that should escalate.
+- [x] Add a short README explaining what the language is, its syntax, the ten cases, and how the rules fit the final agent. This is supporting explanation, **not a report required by the handout**.
+- [x] Check every rule against its sample and review spelling, syntax consistency, and the submission files. A small Java checker was included.
 - **Review gate / submission package:** `.dsl` rules, short README, and examples are understandable and ready for the LMS. Confirm any extra LMS instructions separately before uploading. **Stop here for your Assignment 2 approval.**
 
 ## Part B — Core CEP implementation
 
 ### B1. Establish the Java project and repeatable build
+
+**Status:** Build files, Java entry point, test, and handoff guide are in place. A clean build passes with one JUnit test, and Hanzila confirmed the same build command succeeds in his terminal. The Assignment 2 checker still passes. Hanzila created `feature/project-bootstrap` locally; commit/push, Aryan's clean-checkout run, and the reviewed PR remain pending. See `docs/BUILD.md`.
 
 - [ ] Create the Java source/test layout, a checked-in build wrapper/configuration, and commands that work on a teammate's machine without an installed build tool.
 - [ ] Add ANTLR and a test framework as dependencies; keep secrets and generated build output out of version control.
@@ -147,9 +149,9 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ## Progress
 
-- [ ] Part A approved and Assignment 2 submitted
+- [x] Part A approved and Assignment 2 submitted
 - [ ] Part B approved
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current next milestone: A3 review and Assignment 2 submission.** Broader CEP work starts only after you approve this package.
+**Current next milestone: finish B1 review.** The build wrapper, test layout, feature branch, and Hanzila's successful local build are in place; commit/push, Aryan's clean-checkout run, and reviewed PR remain.

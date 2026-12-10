@@ -4,13 +4,15 @@ This file records the decisions behind Assignment 2 so a teammate or another age
 
 ## Current status
 
-- **Milestone:** A1 and A2 approved. A3 package includes a Word report and ten rules; Java checker passes 10 rules and 15 examples. Awaiting user review; LMS upload has not been done.
-- **Report:** `docs/assignment2/Assignment_2_Report.docx` was edited in Word by the user after its first generation. It is the authoritative version and includes Hanzila Nawaz (501867) and Aryan Zia (505899). `src/tools/build_assignment2_report.py` is the original generator and does not reproduce those edits; do not run it over the current report. Structural checks confirmed the cover details, all ten exact DSL statements, Times New Roman 12-point body and 13-point headings, a cover page break, and page borders. Page-by-page visual rendering was unavailable in this environment: the bundled LibreOffice executable is absent, the installed Word COM automation failed to start, and the computer-use kernel failed to initialize. The user should check pagination and border appearance in Word before upload.
-- **Checker filename:** The user renamed the runnable helper to `src/assignment2/rulesVerifier.java`. Run `java rulesVerifier.java` from `src/assignment2/` or from an extracted submission ZIP. Keep this name consistent in the README, report, and ZIP.
-- **2026-12-06 submission audit:** The ZIP was rebuilt after the user's Word and checker edits. It contains exactly the current report, DSL file, README, examples, and `rulesVerifier.java`. The archive passed integrity and file-hash comparison; the included checker passed from a fresh extraction with 10 rules and 15 examples. The report contains all ten exact DSL statements, both students' details, the page-border setting, Times New Roman 12-point body and 13-point heading styles. A final visual check in Word and the LMS upload remain with the user.
-- **2026-12-10 directory organization:** Course handouts and all project/assignment documentation are under `docs/`; the DSL, Java checker, examples, and original report-builder script are under `src/`; the flat upload ZIP is under `submission/`. See `docs/README.md` for every file's purpose and `docs/TEAM_WORK_PLAN.md` for the two-person split. The ZIP was rebuilt with the same flat internal filenames after the move. This directory still has no Git repository, so B1 must establish Git before team PR work.
-- **Immediate deliverable:** At least ten coded rules in the project's little language. The assignment handout does not explicitly require a formal report, parser, live GitHub connection, or a particular file extension.
-- **Time focus:** Finish the Assignment 2 package before expanding the full semester project.
+- **Milestone:** A1–A3 completed. Hanzila confirmed Assignment 2 was submitted. The ten DSL rules, fifteen examples, Java checker, and design notes remain for the full project.
+- **Report history:** A Word report with Hanzila Nawaz (501867) and Aryan Zia (505899) was prepared and audited. The user later removed the local report, ZIP, and original report-builder script. They are not current repository files.
+- **Checker filename:** The runnable helper is `src/assignment2/rulesVerifier.java`. Run `java rulesVerifier.java` from `src/assignment2/`.
+- **2026-12-06 historical audit:** Before the local report and ZIP were removed, the package passed integrity and file-hash checks; its checker passed 10 rules and 15 examples. The report contained all ten exact DSL statements.
+- **2026-12-10 directory organization:** Course handouts and project documentation were moved under `docs/`, and the DSL, checker, and examples under `src/`. The user subsequently removed the local report, ZIP, and report-builder script. See `docs/README.md` for the current file map and `docs/TEAM_WORK_PLAN.md` for the two-person split.
+- **2026-12-10 project state:** Git is initialized, `origin` points to the shared GitHub repository, and `main` is clean. B1 still needs a repeatable Java build and the first reviewed feature PR.
+- **Assignment requirement:** At least ten coded rules in the project's little language. The handout did not explicitly require a formal report, parser, live GitHub connection, or a particular file extension.
+- **Current focus:** B1 of the semester project, followed by shared contracts in B2.
+- **B1 reuse:** The original `src/assignment2/deployment_rules.dsl` has not been changed. Maven packages it as `policies/deployment_rules.dsl` so the new Java app and its first test can load the same submitted rule set. The old checker and fifteen examples still run independently.
 - **Sources:** `docs/course/Assignment # 2 (3) (1).pdf` and `docs/course/Semester Project CEP (2).docx`.
 
 ## Project connection
@@ -79,8 +81,8 @@ The DSL describes a **decision**, not direct shell commands or unrestricted repo
 | Dependency security finding | `kind` | Escalate |
 | Failed deployment health check | `kind`, `stage` | Escalate |
 
-Every row is expressed in `src/assignment2/deployment_rules.dsl`. A3 added the examples and prepared `submission/Assignment2_Submission.zip`; user approval and LMS upload remain open.
+Every row is expressed in `src/assignment2/deployment_rules.dsl`. The fifteen examples in `src/assignment2/assignment2_examples.tsv` remain as acceptance cases for the final ANTLR engine.
 
 ## Review and next action
 
-**A3 review question:** Does the package make clear that `deployment_rules.dsl` is the Assignment 2 source code, and do the fifteen runnable examples show sensible decisions? Once the user approves A3, mark Part A approved and submitted only after the actual LMS submission is confirmed. The ANTLR parser and full action engine are later CEP milestones.
+**Next project step:** Hanzila starts B1 on a feature branch: a Java build wrapper, dependency configuration for ANTLR and tests, standard source/test layout, and a clean-checkout test command. Aryan reviews the PR and runs the build independently. B2 then fixes the shared event/decision contract before the two implementation lanes proceed in parallel.

@@ -1,0 +1,21 @@
+# Maven output
+target/
+.maven-cache/
+
+# Java and IDE files
+*.class
+*.iml
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+
+# Local operating-system files
+.DS_Store
+Thumbs.db
