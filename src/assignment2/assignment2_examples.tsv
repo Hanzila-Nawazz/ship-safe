@@ -1,0 +1,16 @@
+case	kind	stage	attempts	knownFlaky	expectedRule	expectedAction
+network_timeout	network_timeout	build	0	false	NETWORK_TIMEOUT	retry
+api_rate_limit	api_rate_limit	build	1	false	API_RATE_LIMIT	retry
+known_flaky_test	flaky_test	test	0	true	KNOWN_FLAKY_TEST	retry
+format_violation	format_violation	build	0	false	JAVA_FORMAT_VIOLATION	propose_fix
+compilation_error	compilation_error	build	0	false	COMPILATION_ERROR	suggest
+ordinary_test_failure	test_failure	test	0	false	ORDINARY_TEST_FAILURE	suggest
+missing_secret	missing_secret	deploy	0	false	MISSING_SECRET	escalate
+permission_denied	permission_denied	deploy	0	false	PERMISSION_DENIED	escalate
+dependency_vulnerability	dependency_vulnerability	security	0	false	DEPENDENCY_VULNERABILITY	escalate
+health_check_failure	health_check_failure	deploy	0	false	DEPLOY_HEALTH_CHECK_FAILED	escalate
+unknown_failure	unrecognized_failure	build	0	false	DEFAULT	escalate
+network_retry_exhausted	network_timeout	build	2	false	DEFAULT	escalate
+rate_limit_retry_exhausted	api_rate_limit	build	2	false	DEFAULT	escalate
+flaky_retry_exhausted	flaky_test	test	1	true	DEFAULT	escalate
+flaky_test_not_approved	flaky_test	test	0	false	DEFAULT	escalate
