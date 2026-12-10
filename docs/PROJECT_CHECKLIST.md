@@ -49,7 +49,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B1. Establish the Java project and repeatable build
 
-**Status:** Build files, Java entry point, test, and handoff guide are in place. A clean build passes with one JUnit test, and Hanzila confirmed the same build command succeeds in his terminal. The Assignment 2 checker still passes. Hanzila created `feature/project-bootstrap` locally; commit/push, Aryan's clean-checkout run, and the reviewed PR remain pending. See `docs/BUILD.md`.
+**Status:** Build files, Java entry point, test, and handoff guide are in place. A clean build passes with one JUnit test, and Hanzila confirmed the same build command succeeds in his terminal. The Assignment 2 checker still passes. Hanzila committed and pushed `feature/project-bootstrap`; Aryan's fresh-clone run, reviewed PR, and Hanzila's approval remain pending. See `docs/BUILD.md`.
 
 - [ ] Create the Java source/test layout, a checked-in build wrapper/configuration, and commands that work on a teammate's machine without an installed build tool.
 - [ ] Add ANTLR and a test framework as dependencies; keep secrets and generated build output out of version control.
@@ -154,4 +154,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current next milestone: finish B1 review.** The build wrapper, test layout, feature branch, and Hanzila's successful local build are in place; commit/push, Aryan's clean-checkout run, and reviewed PR remain.
+**Current next milestone: finish B1 review.** The build wrapper, test layout, pushed feature branch, and Hanzila's successful local build are in place. Aryan's fresh-clone run, reviewed PR, and Hanzila's approval remain.

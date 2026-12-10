@@ -8,7 +8,7 @@ We are building a secure deployment incident agent for the SE314 semester projec
 
 | Path | Purpose |
 | --- | --- |
-| `README.md` | Short public description of the project and its GitHub repository. |
+| `README.md` | Project overview, current status, quick start, folder guide, and team workflow. |
 | `docs/course/Semester Project CEP (2).docx` | Instructor's full project requirements and grading checkpoints. Read this before deciding whether the final project is complete. |
 | `docs/course/Assignment # 2 (3) (1).pdf` | Assignment 2 handout. Its explicit task is to code at least ten rules in the project's little language. |
 | `docs/PROJECT_CHECKLIST.md` | Milestones, acceptance checks, and approval gates for the whole project. This is the primary progress tracker. |
@@ -28,7 +28,7 @@ We are building a secure deployment incident agent for the SE314 semester projec
 
 - Assignment 2 (A1–A3) was completed and submitted, as confirmed by Hanzila. The report, upload ZIP, and report-builder script were removed from this local directory after submission.
 - The ten DSL rules and fifteen examples remain as fixtures for the full project.
-- Git is initialized, `origin` points to the shared GitHub repository, and Hanzila created `feature/project-bootstrap` locally. B1's Java build and first test pass both in the agent session and Hanzila's own terminal. Commit/push, Aryan's clean-checkout build, and PR review remain before B1 approval.
+- Git is initialized and `feature/project-bootstrap` has been committed and pushed to the shared GitHub repository. B1's Java build and first test pass both in the agent session and Hanzila's own terminal. Aryan's fresh-clone build, pull-request review, and Hanzila's milestone approval remain.
 - The full CEP agent, ANTLR parser, GitHub integration, and concurrent workers have not been implemented.
 
 ## Run and submission
@@ -37,4 +37,4 @@ From `src/assignment2/`, run `java rulesVerifier.java`. It should end with `PASS
 
 ## Next work
 
-Next, complete B1's clean-checkout verification and reviewed PR. Then complete B2 (shared architecture, contracts, and tests). Hanzila and Aryan can develop the two lanes in `docs/TEAM_WORK_PLAN.md` simultaneously after B2. At each milestone, explain the changes, show test evidence, and wait for the user's approval before moving to the next milestone.
+Next, have Aryan clone the pushed branch, run the documented build, and review the bootstrap changes through a PR. After Hanzila approves B1, complete B2 (shared architecture, contracts, and tests). Hanzila and Aryan can develop the two lanes in `docs/TEAM_WORK_PLAN.md` simultaneously after B2. At each milestone, explain the changes, show test evidence, and wait for the user's approval before moving to the next milestone.

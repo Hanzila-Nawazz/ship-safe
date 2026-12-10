@@ -9,7 +9,7 @@ This file records the decisions behind Assignment 2 so a teammate or another age
 - **Checker filename:** The runnable helper is `src/assignment2/rulesVerifier.java`. Run `java rulesVerifier.java` from `src/assignment2/`.
 - **2026-12-06 historical audit:** Before the local report and ZIP were removed, the package passed integrity and file-hash checks; its checker passed 10 rules and 15 examples. The report contained all ten exact DSL statements.
 - **2026-12-10 directory organization:** Course handouts and project documentation were moved under `docs/`, and the DSL, checker, and examples under `src/`. The user subsequently removed the local report, ZIP, and report-builder script. See `docs/README.md` for the current file map and `docs/TEAM_WORK_PLAN.md` for the two-person split.
-- **2026-12-10 project state:** Git is initialized, `origin` points to the shared GitHub repository, and `main` is clean. B1 still needs a repeatable Java build and the first reviewed feature PR.
+- **2026-12-10 project state:** The B1 Java/Maven build and first JUnit test pass. Hanzila committed and pushed `feature/project-bootstrap` and confirmed the build in his own terminal. Aryan's fresh-clone run, reviewed PR, and Hanzila's B1 approval remain.
 - **Assignment requirement:** At least ten coded rules in the project's little language. The handout did not explicitly require a formal report, parser, live GitHub connection, or a particular file extension.
 - **Current focus:** B1 of the semester project, followed by shared contracts in B2.
 - **B1 reuse:** The original `src/assignment2/deployment_rules.dsl` has not been changed. Maven packages it as `policies/deployment_rules.dsl` so the new Java app and its first test can load the same submitted rule set. The old checker and fifteen examples still run independently.
@@ -85,4 +85,4 @@ Every row is expressed in `src/assignment2/deployment_rules.dsl`. The fifteen ex
 
 ## Review and next action
 
-**Next project step:** Hanzila starts B1 on a feature branch: a Java build wrapper, dependency configuration for ANTLR and tests, standard source/test layout, and a clean-checkout test command. Aryan reviews the PR and runs the build independently. B2 then fixes the shared event/decision contract before the two implementation lanes proceed in parallel.
+**Next project step:** Aryan runs the B1 build from a fresh clone and reviews the bootstrap PR. Once Hanzila approves B1, B2 fixes the shared event/decision contract before the two implementation lanes proceed in parallel.

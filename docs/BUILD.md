@@ -34,7 +34,7 @@ ANTLR's **runtime dependency** is present. The ANTLR code-generation plugin and 
 
 The clean build and test passed with JDK 25 compiling for Java 17: one JUnit test, zero failures. The CLI printed that ten policy rules were available. The Assignment 2 checker still passed ten rules and fifteen examples. Maven dependencies were read from an ignored local workspace cache for this verification; that cache is not project source and must not be committed.
 
-Hanzila created `feature/project-bootstrap` and confirmed `.\mvnw.cmd clean test` succeeds in his own PowerShell. The branch's commit, push, Aryan's clean-checkout run, and peer-reviewed PR are **not yet verified**.
+Hanzila created, committed, and pushed `feature/project-bootstrap` and confirmed `.\mvnw.cmd clean test` succeeds in his own PowerShell. Aryan's fresh-clone run, pull-request review, and Hanzila's B1 approval are **not yet verified**.
 
 ## Exact environment issues and local troubleshooting
 

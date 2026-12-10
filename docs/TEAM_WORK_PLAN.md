@@ -4,7 +4,7 @@ This is the proposed ownership split for the semester project after Assignment 2
 
 ## Shared start: B1 and B2
 
-1. **Hanzila completes the repeatable Java build (B1); Aryan verifies a clean checkout and test command.** The build and first test pass in Hanzila's terminal. Git is initialized, `origin` points to the shared repository, and `feature/project-bootstrap` exists locally. The branch must be committed and pushed, then Aryan repeats the build and reviews its PR. Exact build commands are in `docs/BUILD.md`.
+1. **Hanzila prepares the repeatable Java build (B1); Aryan verifies a fresh clone and test command.** The build and first test pass in Hanzila's terminal. The `feature/project-bootstrap` branch is committed and pushed to the shared repository. Aryan still needs to repeat the build and review the bootstrap PR before Hanzila approves B1. Exact build commands are in `docs/BUILD.md`.
 2. **Both agree on the architecture and public contracts (B2).** Freeze the minimum handoff between the two lanes: an immutable `FailureEvent` produced by monitoring, an immutable `Decision` produced by policy evaluation, and `RuleEngine.evaluate(FailureEvent)`. The event must carry the four Assignment 2 rule fields (`kind`, `stage`, `attempts`, `knownFlaky`) and identifiers/evidence needed for tracking a run. The decision must identify the matched rule, action, and supporting reason.
 3. **Write a small contract test and two fake implementations before parallel work.** Hanzila can evaluate saved events without GitHub; Aryan can feed events to a fake rule engine without waiting for ANTLR. Any change to the shared contract needs both people to review it.
 
