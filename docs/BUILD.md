@@ -11,7 +11,7 @@ The `edu/nust/seecs/shipsafe` folders under `src/main/java` and `src/test/java` 
 - Install JDK 17 or newer. Check with `java -version`.
 - From the repository root, run `.\mvnw.cmd clean test` in Windows PowerShell, or `sh ./mvnw clean test` on macOS/Linux.
 - On the first run, the checked-in Maven Wrapper downloads Maven 3.9.15 if it is not cached. Maven then downloads the configured dependencies. Internet access is needed for those first downloads.
-- A successful build ends with `BUILD SUCCESS` and `Tests run: 1, Failures: 0, Errors: 0`.
+- A successful build ends with `BUILD SUCCESS`. B1 alone has one test; the B2 architecture branch has four tests, all passing.
 - Run the bootstrap CLI with `java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe`. It should print `ShipSafe bootstrap ready: 10 policy rules available.`
 - The original Assignment 2 checker remains in `src/assignment2/`. From that folder, run `java rulesVerifier.java`; it should finish with `PASS: 10 valid rules; 15 matching examples.`
 
@@ -48,4 +48,4 @@ Reference documentation: [Apache Maven Wrapper](https://maven.apache.org/tools/w
 
 ## B1 review gate
 
-Hanzila and Aryan should both run the documented build command. Aryan should clone the GitHub repository, run it without installing Maven separately, and review the bootstrap PR. Once that succeeds and Hanzila approves the milestone, B2 will define the shared event and decision interfaces before parallel feature work.
+Hanzila and Aryan should both run the documented build command. Aryan should clone the GitHub repository, run it without installing Maven separately, and review the bootstrap PR. B2's shared event and decision contracts are drafted on a separate branch; both teammates should review them before parallel feature work.

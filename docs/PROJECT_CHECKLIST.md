@@ -58,6 +58,8 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B2. Specify architecture, contracts, and test partitions
 
+**Status:** Draft component/data-flow diagrams, shared Java contracts, test partitions, and fake-flow tests are in `docs/architecture/B2_ARCHITECTURE.md` and `src/`. The B2 contract test passes with the B1 build. Hanzila reviewed the draft on 2026-12-11. Aryan's shared-contract review and the branch's commit/push remain pending; keep the final gate open until then.
+
 - [ ] Draw class and data-flow diagrams for log adapter, immutable event, rule parser/AST, decision engine, action executor, and run-state repository.
 - [ ] Write public-method Javadocs with parameters, returns, exceptions, preconditions, and postconditions. Define expected behavior before implementing each component.
 - [ ] List black-box equivalence classes and boundary cases for rules, retries, malformed input, recursion, and concurrent events. Write the first tests before the corresponding business logic.
@@ -154,4 +156,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current next milestone: finish B1 review.** The build wrapper, test layout, pushed feature branch, and Hanzila's successful local build are in place. Aryan's fresh-clone run, reviewed PR, and Hanzila's approval remain.
+**Current review gates: B1 and B2.** B1's pushed branch awaits Aryan's fresh-clone build and reviewed PR. Hanzila reviewed B2's draft architecture and shared contracts on a separate branch; Aryan's contract review remains. Neither milestone's final gate is closed; begin parallel feature work only after the shared contracts are agreed.

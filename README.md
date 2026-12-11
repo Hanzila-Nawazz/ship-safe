@@ -7,8 +7,9 @@ The final product is a **runnable Java tool with a clear command-line view**. A 
 ## Project status
 
 - **Assignment 2: submitted.** It produced ten DSL rules, fifteen sample events, and a small Java checker. These remain the policy baseline for the final project.
-- **B1 build foundation: implemented and pushed** on `feature/project-bootstrap`. The Maven build compiles for Java 17, packages the ten rules, and passes one JUnit test. Hanzila has also run the build successfully in his own terminal.
+- **B1 build foundation: implemented and pushed** on `feature/project-bootstrap`. The Maven build compiles for Java 17, packages the ten rules, and passed its first JUnit test. Hanzila has also run the build successfully in his own terminal.
 - **B1 review still open:** Aryan needs to run the build from a fresh clone and review the bootstrap changes in a pull request. The milestone is complete only after that review and Hanzila's approval.
+- **B2 architecture draft:** The shared failure, decision, action, source, and rule-engine contracts now compile, with fake-flow tests and a [design note](docs/architecture/B2_ARCHITECTURE.md). Hanzila reviewed the draft; Aryan's contract review remains before parallel implementation.
 - **Later work:** shared contracts, ANTLR parsing and rule execution, immutable telemetry, concurrency, GitHub Actions integration, controlled actions, tests, and the final demo. The [project checklist](docs/PROJECT_CHECKLIST.md) tracks each part.
 
 ## Get started
@@ -22,7 +23,7 @@ From the repository root:
 java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe
 ```
 
-On macOS or Linux, use `sh ./mvnw clean test` for the build. The test command should end with `BUILD SUCCESS` and one passing test. The CLI currently prints `ShipSafe bootstrap ready: 10 policy rules available.`
+On macOS or Linux, use `sh ./mvnw clean test` for the build. On this B2 branch, the test command should end with `BUILD SUCCESS` and four passing tests. The CLI currently prints `ShipSafe bootstrap ready: 10 policy rules available.`
 
 To run the original Assignment 2 examples:
 
@@ -58,3 +59,4 @@ Work on focused `feature/*` or `bugfix/*` branches. Run the build, document the 
 - [Assignment 2 language and handoff context](docs/assignment2/ASSIGNMENT_2_CONTEXT.md)
 - [Full project checklist](docs/PROJECT_CHECKLIST.md)
 - [Team work plan](docs/TEAM_WORK_PLAN.md)
+- [B2 architecture and shared contracts](docs/architecture/B2_ARCHITECTURE.md)

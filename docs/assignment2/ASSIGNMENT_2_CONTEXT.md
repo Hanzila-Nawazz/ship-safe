@@ -11,7 +11,7 @@ This file records the decisions behind Assignment 2 so a teammate or another age
 - **2026-12-10 directory organization:** Course handouts and project documentation were moved under `docs/`, and the DSL, checker, and examples under `src/`. The user subsequently removed the local report, ZIP, and report-builder script. See `docs/README.md` for the current file map and `docs/TEAM_WORK_PLAN.md` for the two-person split.
 - **2026-12-10 project state:** The B1 Java/Maven build and first JUnit test pass. Hanzila committed and pushed `feature/project-bootstrap` and confirmed the build in his own terminal. Aryan's fresh-clone run, reviewed PR, and Hanzila's B1 approval remain.
 - **Assignment requirement:** At least ten coded rules in the project's little language. The handout did not explicitly require a formal report, parser, live GitHub connection, or a particular file extension.
-- **Current focus:** B1 of the semester project, followed by shared contracts in B2.
+- **Current focus:** B1 review is pending. B2 shared contracts and diagrams are drafted on a separate branch for Hanzila and Aryan to review; see `docs/architecture/B2_ARCHITECTURE.md`.
 - **B1 reuse:** The original `src/assignment2/deployment_rules.dsl` has not been changed. Maven packages it as `policies/deployment_rules.dsl` so the new Java app and its first test can load the same submitted rule set. The old checker and fifteen examples still run independently.
 - **Sources:** `docs/course/Assignment # 2 (3) (1).pdf` and `docs/course/Semester Project CEP (2).docx`.
 
