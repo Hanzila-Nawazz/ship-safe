@@ -49,14 +49,16 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B1. Establish the Java project and repeatable build
 
-**Status:** Build files, Java entry point, test, and handoff guide are in place. A clean build passes with one JUnit test, and Hanzila confirmed the same build command succeeds in his terminal. The Assignment 2 checker still passes. Hanzila committed and pushed `feature/project-bootstrap`; Aryan's fresh-clone run, reviewed PR, and Hanzila's approval remain pending. See `docs/BUILD.md`.
+**Status:** Complete. Aryan verified commit `008ca55` from a fresh Windows/JDK 17 clone: clean build with one passing test, expected CLI output, and Assignment 2 checker passing ten rules and fifteen examples. He approved PR #1; Hanzila merged it into `main` on 2026-12-12. See `docs/BUILD.md`.
 
-- [ ] Create the Java source/test layout, a checked-in build wrapper/configuration, and commands that work on a teammate's machine without an installed build tool.
-- [ ] Add ANTLR and a test framework as dependencies; keep secrets and generated build output out of version control.
-- [ ] Record the one-command build, test, and sample-run instructions.
+- [x] Create the Java source/test layout, a checked-in build wrapper/configuration, and commands that work on a teammate's machine without an installed build tool.
+- [x] Add ANTLR and a test framework as dependencies; keep secrets and generated build output out of version control.
+- [x] Record the one-command build, test, and sample-run instructions.
 - **Review gate:** A clean checkout can build and run a minimal test. No deployment credentials are needed.
 
 ### B2. Specify architecture, contracts, and test partitions
+
+**Status:** Draft component/data-flow diagrams, shared Java contracts, test partitions, and fake-flow tests are in `docs/architecture/B2_ARCHITECTURE.md` and `src/`. The B2 contract test passes with the B1 build. Hanzila reviewed the draft on 2026-12-11, and the branch is pushed. A B2 PR, Aryan's shared-contract review, and the B2 merge remain pending; keep the final gate open until then.
 
 - [ ] Draw class and data-flow diagrams for log adapter, immutable event, rule parser/AST, decision engine, action executor, and run-state repository.
 - [ ] Write public-method Javadocs with parameters, returns, exceptions, preconditions, and postconditions. Define expected behavior before implementing each component.
@@ -154,4 +156,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current next milestone: finish B1 review.** The build wrapper, test layout, pushed feature branch, and Hanzila's successful local build are in place. Aryan's fresh-clone run, reviewed PR, and Hanzila's approval remain.
+**Current review gate: B2.** B1 is verified, approved, and merged. Hanzila reviewed B2's draft architecture and shared contracts on a pushed branch; open its PR for Aryan's contract review. Begin parallel feature work after B2 is agreed and merged.

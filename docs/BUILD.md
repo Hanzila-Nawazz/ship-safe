@@ -11,7 +11,7 @@ The `edu/nust/seecs/shipsafe` folders under `src/main/java` and `src/test/java` 
 - Install JDK 17 or newer. Check with `java -version`.
 - From the repository root, run `.\mvnw.cmd clean test` in Windows PowerShell, or `sh ./mvnw clean test` on macOS/Linux.
 - On the first run, the checked-in Maven Wrapper downloads Maven 3.9.15 if it is not cached. Maven then downloads the configured dependencies. Internet access is needed for those first downloads.
-- A successful build ends with `BUILD SUCCESS` and `Tests run: 1, Failures: 0, Errors: 0`.
+- A successful build ends with `BUILD SUCCESS`. B1 alone has one test; the B2 architecture branch has four tests, all passing.
 - Run the bootstrap CLI with `java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe`. It should print `ShipSafe bootstrap ready: 10 policy rules available.`
 - The original Assignment 2 checker remains in `src/assignment2/`. From that folder, run `java rulesVerifier.java`; it should finish with `PASS: 10 valid rules; 15 matching examples.`
 
@@ -34,7 +34,7 @@ ANTLR's **runtime dependency** is present. The ANTLR code-generation plugin and 
 
 The clean build and test passed with JDK 25 compiling for Java 17: one JUnit test, zero failures. The CLI printed that ten policy rules were available. The Assignment 2 checker still passed ten rules and fifteen examples. Maven dependencies were read from an ignored local workspace cache for this verification; that cache is not project source and must not be committed.
 
-Hanzila created, committed, and pushed `feature/project-bootstrap` and confirmed `.\mvnw.cmd clean test` succeeds in his own PowerShell. Aryan's fresh-clone run, pull-request review, and Hanzila's B1 approval are **not yet verified**.
+Hanzila confirmed `.\mvnw.cmd clean test` succeeds in his own PowerShell. Aryan then verified commit `008ca55` from a fresh Windows/JDK 17 clone: one passing test, the expected CLI output, and the Assignment 2 checker passing ten rules and fifteen examples. He approved PR #1, which Hanzila merged into `main` on 2026-12-12.
 
 ## Exact environment issues and local troubleshooting
 
@@ -48,4 +48,4 @@ Reference documentation: [Apache Maven Wrapper](https://maven.apache.org/tools/w
 
 ## B1 review gate
 
-Hanzila and Aryan should both run the documented build command. Aryan should clone the GitHub repository, run it without installing Maven separately, and review the bootstrap PR. Once that succeeds and Hanzila approves the milestone, B2 will define the shared event and decision interfaces before parallel feature work.
+**Satisfied.** Both teammates ran the documented build, Aryan verified a fresh clone and reviewed PR #1, and Hanzila merged it. B2's shared event and decision contracts are on a separate branch for Aryan's review before parallel feature work.

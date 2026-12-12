@@ -4,9 +4,9 @@ This is the proposed ownership split for the semester project after Assignment 2
 
 ## Shared start: B1 and B2
 
-1. **Hanzila prepares the repeatable Java build (B1); Aryan verifies a fresh clone and test command.** The build and first test pass in Hanzila's terminal. The `feature/project-bootstrap` branch is committed and pushed to the shared repository. Aryan still needs to repeat the build and review the bootstrap PR before Hanzila approves B1. Exact build commands are in `docs/BUILD.md`.
-2. **Both agree on the architecture and public contracts (B2).** Freeze the minimum handoff between the two lanes: an immutable `FailureEvent` produced by monitoring, an immutable `Decision` produced by policy evaluation, and `RuleEngine.evaluate(FailureEvent)`. The event must carry the four Assignment 2 rule fields (`kind`, `stage`, `attempts`, `knownFlaky`) and identifiers/evidence needed for tracking a run. The decision must identify the matched rule, action, and supporting reason.
-3. **Write a small contract test and two fake implementations before parallel work.** Hanzila can evaluate saved events without GitHub; Aryan can feed events to a fake rule engine without waiting for ANTLR. Any change to the shared contract needs both people to review it.
+1. **B1 complete: repeatable Java build verified by both teammates.** Aryan ran the test, CLI, and Assignment 2 checker from a fresh Windows/JDK 17 clone and approved PR #1. Hanzila merged it into `main`. Exact build commands are in `docs/BUILD.md`.
+2. **Both agree on the architecture and public contracts (B2).** The first draft is in `docs/architecture/B2_ARCHITECTURE.md` and on `feature/architecture-contracts`. Review and then freeze the minimum handoff between the two lanes: an immutable `FailureEvent` produced by monitoring, an immutable `Decision` produced by policy evaluation, and `RuleEngine.evaluate(FailureEvent)`. The event carries the four Assignment 2 rule fields (`kind`, `stage`, `attempts`, `knownFlaky`) and identifiers/evidence needed for tracking a run. The decision identifies the matched rule, typed action, and supporting reason.
+3. **Use the B2 contract test and two fake implementations before parallel work.** `ContractFlowTest` proves a fake source and fake rule engine exchange values without GitHub or ANTLR. Hanzila can evaluate saved events without GitHub; Aryan can feed events to a fake rule engine without waiting for ANTLR. Any change to the shared contract needs both people to review it.
 
 ## Parallel ownership after B2
 
