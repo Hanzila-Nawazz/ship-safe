@@ -14,13 +14,16 @@ We are building a secure deployment incident agent for the SE314 semester projec
 | `docs/PROJECT_CHECKLIST.md` | Milestones, acceptance checks, and approval gates for the whole project. This is the primary progress tracker. |
 | `docs/BUILD.md` | B1 build commands, folder explanation, verification, and exact environment troubleshooting. |
 | `docs/architecture/B2_ARCHITECTURE.md` | B2 data flow, component view, shared Java contracts, test partitions, and review gate. |
+| `docs/architecture/B4_RULE_COLLECTION.md` | B4 policy ADT meaning, invariant, assertion checks, tests, and B5/B6 handoff. |
 | `docs/TEAM_WORK_PLAN.md` | Independent work split for Hanzila and Aryan after shared interfaces are agreed. |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties` | Java 17/Maven build and checked-in wrapper so teammates use the same command. |
 | `.gitignore`, `.gitattributes` | Keep generated/secret files out of Git and preserve wrapper script line endings. |
 | `src/main/java/edu/nust/seecs/shipsafe/ShipSafe.java` | Minimal command-line entry point for the B1 build; full agent behavior comes later. |
 | `src/test/java/edu/nust/seecs/shipsafe/PolicyResourceTest.java` | First JUnit test; verifies the ten submitted rules are packaged for the application. |
-| `src/main/java/edu/nust/seecs/shipsafe/core/` | Draft B2 `FailureEvent`, `Decision`, typed `Action`, `FailureSource`, and `RuleEngine` contracts. |
+| `src/main/java/edu/nust/seecs/shipsafe/core/` | Merged B2 `FailureEvent`, `Decision`, typed `Action`, `FailureSource`, and `RuleEngine` contracts. |
 | `src/test/java/edu/nust/seecs/shipsafe/core/ContractFlowTest.java` | Fake source/engine handoff and basic invalid-value tests for B2. |
+| `src/main/java/edu/nust/seecs/shipsafe/policy/` | Hanzila's B4 rule collection, immutable rule value, and condition values. |
+| `src/test/java/edu/nust/seecs/shipsafe/policy/RuleSetTest.java` | B4 invalid-input, source-order, and representation-exposure tests. |
 | `docs/assignment2/ASSIGNMENT_2_CONTEXT.md` | Design decisions, DSL vocabulary, status, audit history, and handoff notes. |
 | `docs/assignment2/ASSIGNMENT_2_README.md` | Plain-language guide to the submitted rule language; retained for the final project. |
 | `src/assignment2/deployment_rules.dsl` | The ten coded rules; the central Assignment 2 requirement and the policy input for the future agent. |
@@ -33,7 +36,8 @@ We are building a secure deployment incident agent for the SE314 semester projec
 - The ten DSL rules and fifteen examples remain as fixtures for the full project.
 - B1 is complete: Aryan ran the bootstrap from a fresh Windows/JDK 17 clone, verified its test, CLI, and Assignment 2 checker, and approved PR #1. Hanzila merged PR #1 into `main` on 2026-12-12.
 - The full CEP agent, ANTLR parser, GitHub integration, and concurrent workers have not been implemented.
-- B2 shared contracts and architecture notes are pushed on `feature/architecture-contracts`; the fake-flow test passes. Hanzila reviewed the draft on 2026-12-11. A B2 PR, Aryan's contract review, and final B2 closure remain pending.
+- B2 shared contracts and architecture notes merged into `main` through PR #2 at `d03052d` on 2026-12-12.
+- Aryan is starting B3 immutable telemetry. Hanzila's B4 rule collection is implemented and tested on `feature/policy-rule-adt`, awaiting review; Aryan's B4 run-state repository remains separate work.
 
 ## Run and submission
 
@@ -41,4 +45,4 @@ From `src/assignment2/`, run `java rulesVerifier.java`. It should end with `PASS
 
 ## Next work
 
-Next, open a B2 PR from `feature/architecture-contracts` into `main`. Aryan checks the branch's four tests and reviews the shared contracts on that PR. After both teammates agree and B2 merges, the two lanes in `docs/TEAM_WORK_PLAN.md` can proceed simultaneously. At each milestone, explain the changes, show test evidence, and wait for the user's approval before moving to the next milestone.
+Next, review Hanzila's B4 rule collection and its assertion-enabled tests, then commit and open a policy PR for Aryan's review. Aryan continues B3 telemetry and later his B4 run-state repository. After the policy review gate, Hanzila can begin B5 parsing on a separate branch. Explain changes, show test evidence, and wait for approval at each milestone.

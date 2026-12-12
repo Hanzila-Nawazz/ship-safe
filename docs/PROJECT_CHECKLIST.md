@@ -58,11 +58,11 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B2. Specify architecture, contracts, and test partitions
 
-**Status:** Draft component/data-flow diagrams, shared Java contracts, test partitions, and fake-flow tests are in `docs/architecture/B2_ARCHITECTURE.md` and `src/`. The B2 contract test passes with the B1 build. Hanzila reviewed the draft on 2026-12-11, and the branch is pushed. A B2 PR, Aryan's shared-contract review, and the B2 merge remain pending; keep the final gate open until then.
+**Status:** Complete. The architecture, shared contracts, test partitions, and fake-flow tests merged through PR #2 at `d03052d` on 2026-12-12. The shared B2 gate is closed; the team can work in parallel.
 
-- [ ] Draw class and data-flow diagrams for log adapter, immutable event, rule parser/AST, decision engine, action executor, and run-state repository.
-- [ ] Write public-method Javadocs with parameters, returns, exceptions, preconditions, and postconditions. Define expected behavior before implementing each component.
-- [ ] List black-box equivalence classes and boundary cases for rules, retries, malformed input, recursion, and concurrent events. Write the first tests before the corresponding business logic.
+- [x] Draw class and data-flow diagrams for log adapter, immutable event, rule parser/AST, decision engine, action executor, and run-state repository.
+- [x] Write public-method Javadocs with parameters, returns, exceptions, preconditions, and postconditions. Define expected behavior before implementing each component.
+- [x] List black-box equivalence classes and boundary cases for rules, retries, malformed input, recursion, and concurrent events. Write the first tests before the corresponding business logic.
 - **Review gate:** Every component has a clear responsibility and interface; tests describe both normal and failure cases.
 
 ### B3. Build immutable telemetry and decision values
@@ -73,6 +73,8 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - **Review gate:** Immutability and no representation exposure are demonstrated by tests.
 
 ### B4. Build the rule/run-state ADTs
+
+**Status:** Hanzila's rule collection and tests are implemented on `feature/policy-rule-adt` and await review. Aryan owns the separate run-state repository. Keep the overall B4 boxes open until both ADTs meet the review gate.
 
 - [ ] Implement the rule collection and run-state repository as focused ADTs. Document each abstraction function (AF) and representation invariant (RI).
 - [ ] Add a private `checkRep()` to each applicable ADT and call `assert checkRep()` at the start and end of its public methods as the CEP requires.
@@ -156,4 +158,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current review gate: B2.** B1 is verified, approved, and merged. Hanzila reviewed B2's draft architecture and shared contracts on a pushed branch; open its PR for Aryan's contract review. Begin parallel feature work after B2 is agreed and merged.
+**Current review gate: Hanzila's B4 policy portion.** Assignment 2, B1, and B2 are complete. Aryan is starting B3 telemetry. Review the rule collection and its tests before Hanzila starts B5; the overall B4 gate also needs Aryan's run-state ADT.
