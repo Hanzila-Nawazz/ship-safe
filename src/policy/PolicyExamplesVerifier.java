@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * Small, dependency-free checker for the Assignment 2 rule file and examples.
  * The semester project will replace this limited parser with ANTLR.
  */
-class rulesVerifier {
+class PolicyExamplesVerifier {
     private static final Pattern RULE = Pattern.compile(
             "^rule ([A-Z][A-Z0-9_]*) priority ([0-9]+) when (.+) then "
                     + "(retry\\([0-9]+\\)|(?:propose_fix|suggest|escalate)\\(\"[^\"]*\"\\));$");
@@ -56,10 +56,10 @@ class rulesVerifier {
      */
     public static void main(String[] args) throws IOException {
         if (args.length > 2) {
-            throw new IllegalArgumentException("Usage: java rulesVerifier.java [rules.dsl] [examples.tsv]");
+            throw new IllegalArgumentException("Usage: java PolicyExamplesVerifier.java [rules.dsl] [examples.tsv]");
         }
         Path rulesPath = Path.of(args.length > 0 ? args[0] : "deployment_rules.dsl");
-        Path examplesPath = Path.of(args.length > 1 ? args[1] : "assignment2_examples.tsv");
+        Path examplesPath = Path.of(args.length > 1 ? args[1] : "policy_examples.tsv");
         List<Rule> rules = readRules(rulesPath);
         int exampleCount = checkExamples(examplesPath, rules);
         System.out.println("PASS: " + rules.size() + " valid rules; " + exampleCount + " matching examples.");

@@ -10,7 +10,8 @@ The final product is a **runnable Java tool with a clear command-line view**. A 
 - **B1 build foundation: complete and merged.** Aryan verified the bootstrap from a fresh Windows/JDK 17 clone, confirmed the CLI and Assignment 2 checker, and approved PR #1. Hanzila merged it into `main`.
 - **B2 architecture and contracts: complete and merged.** PR #2 merged into `main` at `d03052d`. The shared failure, decision, action, source, and rule-engine contracts are recorded in the [design note](docs/architecture/B2_ARCHITECTURE.md).
 - **Parallel work:** Aryan is starting B3 telemetry. Hanzila's B4 rule collection is implemented on `feature/policy-rule-adt` and awaits review; Aryan owns B4's separate run-state repository. See the [B4 design note](docs/architecture/B4_RULE_COLLECTION.md).
-- **Later work:** ANTLR parsing and rule execution, concurrency, GitHub Actions integration, controlled actions, tests, and the final demo. The [project checklist](docs/PROJECT_CHECKLIST.md) tracks each part.
+- **B5 ANTLR parser: implemented for review** on `feature/policy-antlr-parser`, based on the B4 branch while its PR is open. It reads the ten unchanged DSL rules into typed values and returns controlled diagnostics for bad rules. See the [B5 design note](docs/architecture/B5_ANTLR_PARSER.md).
+- **Later work:** rule execution, concurrency, live GitHub Actions integration, controlled actions, tests, and the final demo. The [project checklist](docs/PROJECT_CHECKLIST.md) tracks each part.
 
 ## Get started
 
@@ -23,13 +24,13 @@ From the repository root:
 java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe
 ```
 
-On macOS or Linux, use `sh ./mvnw clean test` for the build. The B4 policy branch currently has nine passing tests with assertions enabled; merged `main` has four. The CLI currently prints `ShipSafe bootstrap ready: 10 policy rules available.`
+On macOS or Linux, use `sh ./mvnw clean test` for the build. The B5 branch currently has fifteen passing tests with assertions enabled. The CLI still prints `ShipSafe bootstrap ready: 10 policy rules available.`; B6 will connect parsed rules to decisions.
 
 To run the original Assignment 2 examples:
 
 ```powershell
-cd src/assignment2
-java rulesVerifier.java
+cd src/policy
+java PolicyExamplesVerifier.java
 ```
 
 That checker should end with `PASS: 10 valid rules; 15 matching examples.` Return to the repository root before using the Maven commands again.
@@ -38,7 +39,7 @@ That checker should end with `PASS: 10 valid rules; 15 matching examples.` Retur
 
 | Area | Purpose |
 | --- | --- |
-| `src/assignment2/` | Original DSL rules, examples, and temporary checker; keep these as baseline fixtures. |
+| `src/policy/` | Deployment DSL rules, policy examples, and a standalone baseline checker. |
 | `src/main/java/edu/nust/seecs/shipsafe/` | Java application code. The nested folders represent the single package `edu.nust.seecs.shipsafe`. |
 | `src/test/java/edu/nust/seecs/shipsafe/` | Automated Java tests. |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/` | Repeatable build and dependency configuration. |
@@ -61,3 +62,4 @@ Work on focused `feature/*` or `bugfix/*` branches. Run the build, document the 
 - [Team work plan](docs/TEAM_WORK_PLAN.md)
 - [B2 architecture and shared contracts](docs/architecture/B2_ARCHITECTURE.md)
 - [B4 rule collection design and evidence](docs/architecture/B4_RULE_COLLECTION.md)
+- [B5 ANTLR parser and rule AST](docs/architecture/B5_ANTLR_PARSER.md)

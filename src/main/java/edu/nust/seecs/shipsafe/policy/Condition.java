@@ -5,7 +5,8 @@ package edu.nust.seecs.shipsafe.policy;
  * B5 constructs these values from DSL text; B6 interprets them against an event.
  */
 public sealed interface Condition permits Condition.TextEquals,
-        Condition.AttemptsLessThan, Condition.BooleanEquals, Condition.And {
+        Condition.AttemptsLessThan, Condition.AttemptsEquals,
+        Condition.BooleanEquals, Condition.And {
 
     /** Text fields supported by the submitted rules. */
     enum TextField { KIND, STAGE }
@@ -45,6 +46,25 @@ public sealed interface Condition permits Condition.TextEquals,
         public AttemptsLessThan {
             if (limit < 0) {
                 throw new IllegalArgumentException("attempt limit must not be negative");
+            }
+        }
+    }
+
+    /**
+     * Tests whether the number of previous attempts equals a value.
+     *
+     * @param value non-negative expected count
+     */
+    record AttemptsEquals(int value) implements Condition {
+        /**
+         * Validates the expected retry count.
+         *
+         * @throws IllegalArgumentException if the value is negative
+         * @implNote Precondition: none. Postcondition: value is non-negative.
+         */
+        public AttemptsEquals {
+            if (value < 0) {
+                throw new IllegalArgumentException("attempt count must not be negative");
             }
         }
     }

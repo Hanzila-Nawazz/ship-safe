@@ -34,4 +34,4 @@ The interface between lanes stays simple: **Aryan's adapter creates a `FailureEv
 
 ## Current parallel work
 
-Aryan is starting B3 immutable telemetry. Hanzila's B4 rule collection is implemented on `feature/policy-rule-adt` and awaits review; Aryan's B4 run-state ADT is separate. The B4 policy design and test evidence are in `docs/architecture/B4_RULE_COLLECTION.md`. Hanzila's next policy milestone after review is B5 parsing.
+Aryan is starting B3 immutable telemetry. Hanzila's B4 rule collection is on `feature/policy-rule-adt` with an open PR; Aryan's B4 run-state ADT is separate. Hanzila's B5 ANTLR parser is implemented on `feature/policy-antlr-parser`, based on B4 while that PR remains open, and awaits review. The B4 and B5 evidence notes are in `docs/architecture/`. The next policy coding milestone after B5 approval is B6 rule execution.
