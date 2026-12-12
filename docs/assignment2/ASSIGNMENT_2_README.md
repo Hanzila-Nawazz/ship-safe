@@ -1,18 +1,16 @@
 # Assignment 2 — Deployment Incident Little Language
 
-## What is being submitted
+## Assignment 2 result
 
-The assignment handout asks us to **code at least ten rules in the selected project's little language**. Our code is the ten `rule ... when ... then ...;` statements in `deployment_rules.dsl`. A little language is code tailored to one problem: here, deciding how an agent responds to a failed build or deployment. It is not a list of English suggestions and it does not have to be written as ten Java methods.
+Assignment 2 was completed and submitted. The handout asked us to **code at least ten rules in the selected project's little language**. Our code is the ten `rule ... when ... then ...;` statements in `src/assignment2/deployment_rules.dsl`. A little language is code tailored to one problem: here, deciding how an agent responds to a failed build or deployment.
 
-The submission package contains:
+The repository retains three parts for reuse in the semester project:
 
-1. **`Assignment_2_Report.docx` — presentation report:** cover page, plain-language explanation, all ten coded rules, and verification summary. The handout does not explicitly require a formal report; we include one to make the work easy to assess.
-2. **`deployment_rules.dsl` — the required deliverable:** ten named, executable-style rules.
-3. **`ASSIGNMENT_2_README.md` — brief source guide:** syntax, fields, actions, and rule purposes.
-4. **`assignment2_examples.tsv` — evidence:** one example for every rule and five safety/boundary examples.
-5. **`rulesVerifier.java` — optional runnable checker:** checks rule syntax and evaluates the examples using only the Java standard library.
+1. **`src/assignment2/deployment_rules.dsl`:** ten named rules.
+2. **`src/assignment2/assignment2_examples.tsv`:** one example for every rule and five safety/boundary examples.
+3. **`src/assignment2/rulesVerifier.java`:** a small Java checker for syntax and expected decisions.
 
-If the LMS permits only one file, upload `Assignment2_Submission.zip`, which contains these five files. If it requests source files individually, upload the report and the `.dsl` file first, followed by the supporting files. The `.dsl` file is the essential course requirement. Check the LMS for any additional instructor-specific instructions before submitting.
+The Word report and upload ZIP were removed from this local directory after submission.
 
 ## Project connection
 
@@ -54,7 +52,7 @@ Conditions use `==` and, for `attempts`, `<`; combine them with `and`. Available
 
 ## Run the examples
 
-With Java 17 or newer installed, extract the ZIP into one folder and run:
+With Java 17 or newer installed, open a terminal in `src/assignment2/` and run:
 
 ```text
 java rulesVerifier.java
@@ -66,7 +64,7 @@ Expected final line:
 PASS: 10 valid rules; 15 matching examples.
 ```
 
-In the organized project directory, run the same command from `src/assignment2/`. The checker reads `deployment_rules.dsl` and `assignment2_examples.tsv` from its working directory. It rejects malformed rules, duplicate rule names, unsupported conditions/actions, and retry rules without attempt limits. The examples cover all ten rules, an unknown failure, exhausted retries, and an unapproved flaky-test retry.
+The checker reads `deployment_rules.dsl` and `assignment2_examples.tsv` from its working directory. It rejects malformed rules, duplicate rule names, unsupported conditions/actions, and retry rules without attempt limits. The examples cover all ten rules, an unknown failure, exhausted retries, and an unapproved flaky-test retry.
 
 ## Current boundary
 
