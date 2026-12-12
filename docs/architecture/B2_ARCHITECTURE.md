@@ -2,7 +2,7 @@
 
 ## Purpose and review status
 
-This is the handoff design for ShipSafe. B1 supplies a repeatable Java build. B2 gives Hanzila's policy work and Aryan's telemetry/operations work a common language. Hanzila reviewed the draft on 2026-12-11; **Aryan's contract review is still pending**. B1's fresh-clone check and PR review also remain open.
+This is the handoff design for ShipSafe. B1 supplies a repeatable Java build and was verified by Aryan from a fresh clone before PR #1 merged. B2 gives Hanzila's policy work and Aryan's telemetry/operations work a common language. Hanzila reviewed the draft on 2026-12-11; **Aryan's B2 contract review is still pending**.
 
 The first real input is a failed GitHub Actions job. Saved fixtures provide a repeatable offline demo. One input becomes one normalized `FailureEvent`; the DSL engine returns one `Decision`. Only the action executor may perform an external action. AI-assisted diagnosis may add developer advice for complex failures, but it may not replace the DSL decision or trigger a retry or repair.
 

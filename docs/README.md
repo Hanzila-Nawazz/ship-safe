@@ -31,9 +31,9 @@ We are building a secure deployment incident agent for the SE314 semester projec
 
 - Assignment 2 (A1–A3) was completed and submitted, as confirmed by Hanzila. The report, upload ZIP, and report-builder script were removed from this local directory after submission.
 - The ten DSL rules and fifteen examples remain as fixtures for the full project.
-- Git is initialized and `feature/project-bootstrap` has been committed and pushed to the shared GitHub repository. B1's Java build and first test pass both in the agent session and Hanzila's own terminal. Aryan's fresh-clone build, pull-request review, and Hanzila's milestone approval remain.
+- B1 is complete: Aryan ran the bootstrap from a fresh Windows/JDK 17 clone, verified its test, CLI, and Assignment 2 checker, and approved PR #1. Hanzila merged PR #1 into `main` on 2026-12-12.
 - The full CEP agent, ANTLR parser, GitHub integration, and concurrent workers have not been implemented.
-- B2 shared contracts and architecture notes are drafted on `feature/architecture-contracts`; the fake-flow test passes. Hanzila reviewed the draft on 2026-12-11. Aryan's contract review, commit/push, and final B2 closure remain pending.
+- B2 shared contracts and architecture notes are pushed on `feature/architecture-contracts`; the fake-flow test passes. Hanzila reviewed the draft on 2026-12-11. A B2 PR, Aryan's contract review, and final B2 closure remain pending.
 
 ## Run and submission
 
@@ -41,4 +41,4 @@ From `src/assignment2/`, run `java rulesVerifier.java`. It should end with `PASS
 
 ## Next work
 
-Next, have Aryan clone the pushed B1 branch, run the documented build, and review the bootstrap PR. Hanzila and Aryan then review the draft B2 contracts before Hanzila approves B2. The two lanes in `docs/TEAM_WORK_PLAN.md` can proceed simultaneously after shared contracts are agreed. At each milestone, explain the changes, show test evidence, and wait for the user's approval before moving to the next milestone.
+Next, open a B2 PR from `feature/architecture-contracts` into `main`. Aryan checks the branch's four tests and reviews the shared contracts on that PR. After both teammates agree and B2 merges, the two lanes in `docs/TEAM_WORK_PLAN.md` can proceed simultaneously. At each milestone, explain the changes, show test evidence, and wait for the user's approval before moving to the next milestone.

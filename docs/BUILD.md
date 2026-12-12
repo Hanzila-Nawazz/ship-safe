@@ -34,7 +34,7 @@ ANTLR's **runtime dependency** is present. The ANTLR code-generation plugin and 
 
 The clean build and test passed with JDK 25 compiling for Java 17: one JUnit test, zero failures. The CLI printed that ten policy rules were available. The Assignment 2 checker still passed ten rules and fifteen examples. Maven dependencies were read from an ignored local workspace cache for this verification; that cache is not project source and must not be committed.
 
-Hanzila created, committed, and pushed `feature/project-bootstrap` and confirmed `.\mvnw.cmd clean test` succeeds in his own PowerShell. Aryan's fresh-clone run, pull-request review, and Hanzila's B1 approval are **not yet verified**.
+Hanzila confirmed `.\mvnw.cmd clean test` succeeds in his own PowerShell. Aryan then verified commit `008ca55` from a fresh Windows/JDK 17 clone: one passing test, the expected CLI output, and the Assignment 2 checker passing ten rules and fifteen examples. He approved PR #1, which Hanzila merged into `main` on 2026-12-12.
 
 ## Exact environment issues and local troubleshooting
 
@@ -48,4 +48,4 @@ Reference documentation: [Apache Maven Wrapper](https://maven.apache.org/tools/w
 
 ## B1 review gate
 
-Hanzila and Aryan should both run the documented build command. Aryan should clone the GitHub repository, run it without installing Maven separately, and review the bootstrap PR. B2's shared event and decision contracts are drafted on a separate branch; both teammates should review them before parallel feature work.
+**Satisfied.** Both teammates ran the documented build, Aryan verified a fresh clone and reviewed PR #1, and Hanzila merged it. B2's shared event and decision contracts are on a separate branch for Aryan's review before parallel feature work.

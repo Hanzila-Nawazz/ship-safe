@@ -7,9 +7,8 @@ The final product is a **runnable Java tool with a clear command-line view**. A 
 ## Project status
 
 - **Assignment 2: submitted.** It produced ten DSL rules, fifteen sample events, and a small Java checker. These remain the policy baseline for the final project.
-- **B1 build foundation: implemented and pushed** on `feature/project-bootstrap`. The Maven build compiles for Java 17, packages the ten rules, and passed its first JUnit test. Hanzila has also run the build successfully in his own terminal.
-- **B1 review still open:** Aryan needs to run the build from a fresh clone and review the bootstrap changes in a pull request. The milestone is complete only after that review and Hanzila's approval.
-- **B2 architecture draft:** The shared failure, decision, action, source, and rule-engine contracts now compile, with fake-flow tests and a [design note](docs/architecture/B2_ARCHITECTURE.md). Hanzila reviewed the draft; Aryan's contract review remains before parallel implementation.
+- **B1 build foundation: complete and merged.** Aryan verified the bootstrap from a fresh Windows/JDK 17 clone, confirmed the CLI and Assignment 2 checker, and approved PR #1. Hanzila merged it into `main`.
+- **B2 architecture draft: pushed for review** on `feature/architecture-contracts`. The shared failure, decision, action, source, and rule-engine contracts compile, with fake-flow tests and a [design note](docs/architecture/B2_ARCHITECTURE.md). Hanzila reviewed the draft; Aryan's contract review and the B2 PR remain before parallel implementation.
 - **Later work:** shared contracts, ANTLR parsing and rule execution, immutable telemetry, concurrency, GitHub Actions integration, controlled actions, tests, and the final demo. The [project checklist](docs/PROJECT_CHECKLIST.md) tracks each part.
 
 ## Get started
