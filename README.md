@@ -9,10 +9,11 @@ The final product is a **runnable Java tool with a clear command-line view**. A 
 - **Assignment 2: submitted.** It produced ten DSL rules, fifteen sample events, and a small Java checker. These remain the policy baseline for the final project.
 - **B1 build foundation: complete and merged.** Aryan verified the bootstrap from a fresh Windows/JDK 17 clone, confirmed the CLI and Assignment 2 checker, and approved PR #1. Hanzila merged it into `main`.
 - **B2 architecture and contracts: complete and merged.** PR #2 merged into `main` at `d03052d`. The shared failure, decision, action, source, and rule-engine contracts are recorded in the [design note](docs/architecture/B2_ARCHITECTURE.md).
-- **Parallel work:** Aryan is starting B3 telemetry. Hanzila's B4 rule collection is implemented on `feature/policy-rule-adt` and awaits review; Aryan owns B4's separate run-state repository. See the [B4 design note](docs/architecture/B4_RULE_COLLECTION.md).
-- **B5 ANTLR parser: implemented for review** on `feature/policy-antlr-parser`, based on the B4 branch while its PR is open. It reads the ten unchanged DSL rules into typed values and returns controlled diagnostics for bad rules. See the [B5 design note](docs/architecture/B5_ANTLR_PARSER.md).
-- **B6 rule evaluation: implemented for review** on `feature/policy-rule-engine`, based on B5. The evaluator applies the parsed policy to a failure and returns a decision. All 15 baseline cases pass through the parser and evaluator. See the [B6 test plan](docs/architecture/B6_TEST_PLAN.md).
-- **Later work:** root-cause tracing, concurrency, live GitHub Actions integration, controlled actions, and the final demo. The [project checklist](docs/PROJECT_CHECKLIST.md) tracks each part.
+- **Parallel work:** Aryan owns B3 telemetry and B4 run state. Hanzila's B4 rule collection has an open PR from `feature/policy-rule-adt`. See the [B4 design note](docs/architecture/B4_RULE_COLLECTION.md).
+- **B5 ANTLR parser:** a draft PR from `feature/policy-antlr-parser` targets B4. The parser reads all ten submitted DSL rules and reports diagnostics for invalid rules. See the [B5 design note](docs/architecture/B5_ANTLR_PARSER.md).
+- **B6 rule evaluation:** Hanzila reviewed the evaluator and opened a draft PR from `feature/policy-rule-engine`. It depends on B5. All 15 baseline cases pass through the parser and evaluator. See the [B6 test plan](docs/architecture/B6_TEST_PLAN.md).
+- **B7 workflow diagnosis:** implemented and tested locally for milestone review. It follows job dependencies, shows candidate failed jobs and their paths, and flags incomplete diagnoses. See the [B7 design and tests](docs/architecture/B7_ROOT_CAUSE_PLAN.md).
+- **GitHub Actions integration:** three runner log excerpts are saved for C1. Live integration, concurrency, controlled actions, and the final demo are tracked in the [project checklist](docs/PROJECT_CHECKLIST.md).
 
 ## Get started
 
@@ -25,7 +26,7 @@ From the repository root:
 java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe
 ```
 
-On macOS or Linux, use `sh ./mvnw clean test` for the build. The B6 branch has 21 passing tests with assertions enabled. The CLI currently prints `ShipSafe bootstrap ready: 10 policy rules available.`
+On macOS or Linux, use `sh ./mvnw clean test` for the build. The B7 work passes 30 tests with assertions enabled. The CLI currently prints `ShipSafe bootstrap ready: 10 policy rules available.`
 
 To run the original Assignment 2 examples:
 

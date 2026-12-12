@@ -11,7 +11,7 @@ The `edu/nust/seecs/shipsafe` folders under `src/main/java` and `src/test/java` 
 - Install JDK 17 or newer. Check with `java -version`.
 - From the repository root, run `.\mvnw.cmd clean test` in Windows PowerShell, or `sh ./mvnw clean test` on macOS/Linux.
 - On the first run, the checked-in Maven Wrapper downloads Maven 3.9.15 if it is not cached. Maven then downloads the configured dependencies. Internet access is needed for those first downloads.
-- A successful build ends with `BUILD SUCCESS`. B1 alone had one test; merged B2 has four. The B4 policy branch has nine passing tests with assertions enabled.
+- A successful build ends with `BUILD SUCCESS`. The B7 clean build passed 30 tests with assertions enabled. See the [B7 verification command](architecture/B7_ROOT_CAUSE_PLAN.md#verification).
 - Run the bootstrap CLI with `java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe`. It should print `ShipSafe bootstrap ready: 10 policy rules available.`
 - The original policy checker remains available in `src/policy/`. From that folder, run `java PolicyExamplesVerifier.java`; it should finish with `PASS: 10 valid rules; 15 matching examples.`
 

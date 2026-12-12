@@ -74,7 +74,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B4. Build the rule/run-state ADTs
 
-**Status:** Hanzila's rule collection and tests are implemented on `feature/policy-rule-adt` and await review. Aryan owns the separate run-state repository. Keep the overall B4 boxes open until both ADTs meet the review gate.
+**Status:** Hanzila's rule collection and tests have an open PR from `feature/policy-rule-adt`. Aryan owns the separate run-state repository. Keep the overall B4 boxes open until both ADTs meet the review gate.
 
 - [ ] Implement the rule collection and run-state repository as focused ADTs. Document each abstraction function (AF) and representation invariant (RI).
 - [ ] Add a private `checkRep()` to each applicable ADT and call `assert checkRep()` at the start and end of its public methods as the CEP requires.
@@ -83,7 +83,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B5. Parse the Assignment 2 language with ANTLR
 
-**Status:** Implemented on `feature/policy-antlr-parser` and awaiting Hanzila's milestone review. The branch is based on the open B4 policy branch. All ten unchanged rules parse, malformed input yields line/column diagnostics, and the clean assertion-enabled build passes 15 tests. See `docs/architecture/B5_ANTLR_PARSER.md`. Keep the boxes open until review and PR merge.
+**Status:** Implemented on `feature/policy-antlr-parser` with a draft PR based on B4. All ten submitted rules parse, malformed input yields line and column diagnostics, and the clean build passed 15 tests with assertions enabled. See [B5 parser evidence](architecture/B5_ANTLR_PARSER.md). Peer review and merge are pending.
 
 - [ ] Turn the accepted A1 syntax into a `.g4` grammar without changing the meaning of the ten submitted rules.
 - [ ] Build typed AST nodes using a custom ANTLR visitor. Return useful line/column errors for bad syntax without crashing the main application.
@@ -92,7 +92,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B6. Execute rules against events
 
-**Status:** Implemented and tested on `feature/policy-rule-engine`, based on B5. All 15 baseline examples pass through the real parser and evaluator. The clean build passes 21 tests with assertions enabled. See [B6 test evidence](architecture/B6_TEST_PLAN.md). Review is pending.
+**Status:** Implemented and tested on `feature/policy-rule-engine`, based on B5. Hanzila reviewed the milestone, pushed the branch, and opened a draft PR. All 15 baseline examples pass through the real parser and evaluator. The clean build passed 21 tests with assertions enabled. See [B6 test evidence](architecture/B6_TEST_PLAN.md). Peer review and merge are pending.
 
 - [ ] Evaluate AST conditions against structured telemetry; select a deterministic winning rule; produce a decision containing the matched rule and evidence.
 - [ ] Enforce retry limits and a safe default escalation when nothing matches. Keep evaluation separate from side effects.
@@ -101,10 +101,12 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B7. Trace the root cause recursively
 
-- [ ] Model the workflow-job dependency graph and recursively trace upstream failed jobs to the earliest relevant failure.
-- [ ] Define base cases and a visited set so missing jobs and cycles terminate safely.
-- [ ] Test a single failure, a chain, branching dependencies, missing references, and a cycle.
-- **Review gate:** The agent points to a defensible root-cause job and the recursion always terminates.
+**Status:** Implemented and tested locally on a branch based on B6. Nine B7 tests pass, and the clean build passes 30 tests with assertions enabled. See the [B7 design and tests](architecture/B7_ROOT_CAUSE_PLAN.md). Milestone review is pending.
+
+- [ ] Model workflow jobs, their outcomes, and their dependencies. Recursively trace upstream failures and explain the candidate paths.
+- [ ] Define stopping conditions and track visited jobs so that missing data, repeated prerequisites, cycles, and excessive depth are handled safely.
+- [ ] Test a single failure, a chain, branching and shared dependencies, missing records, and a cycle.
+- **Review gate:** The search returns defensible candidates, reports uncertainty, and terminates safely.
 
 ### B8. Process simultaneous events safely
 
@@ -116,6 +118,8 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 ## Part C — Real integration and agent behavior
 
 ### C1. Ingest GitHub Actions failures
+
+**Status:** Three real runner excerpts from deliberately triggered failures are saved as [test fixtures](../src/test/resources/github-actions/demo-failures/README.md). Live ingestion and automated recognition are pending.
 
 - [ ] Read run/job status and log excerpts through a GitHub Actions adapter; normalize recognizable failures into the event fields from A1.
 - [ ] Keep saved fixture logs for offline tests and demonstrations. Handle missing access, incomplete logs, and unrecognized failures by escalating with evidence.
@@ -162,4 +166,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current policy review order: B4, B5, then B6.** Assignment 2, B1, and B2 are complete. B4 has an open PR, B5 has a draft PR based on B4, and B6 is implemented locally on a branch based on B5. Aryan's telemetry and run-state work proceed separately.
+**Current policy review order: B4, B5, B6, then B7.** Assignment 2, B1, and B2 are complete. B4 has an open PR, B5 and B6 are draft PRs, and B7 is tested locally and awaits milestone review. Aryan's telemetry and run-state work proceed separately.
