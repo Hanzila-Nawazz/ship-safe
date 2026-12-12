@@ -92,6 +92,8 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B6. Execute rules against events
 
+**Status:** Implemented and tested on `feature/policy-rule-engine`, based on B5. All 15 baseline examples pass through the real parser and evaluator. The clean build passes 21 tests with assertions enabled. See [B6 test evidence](architecture/B6_TEST_PLAN.md). Review is pending.
+
 - [ ] Evaluate AST conditions against structured telemetry; select a deterministic winning rule; produce a decision containing the matched rule and evidence.
 - [ ] Enforce retry limits and a safe default escalation when nothing matches. Keep evaluation separate from side effects.
 - [ ] Test each rule with matching and non-matching events, including numeric boundaries and overlapping conditions.
@@ -160,4 +162,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current review gates: Hanzila's B4 PR and B5 parser.** Assignment 2, B1, and B2 are complete. B5 is implemented on a separate branch based on B4 and awaits review; do not start B6 until its gate is satisfied. Aryan is starting B3 telemetry, and the overall B4 gate still needs his run-state ADT.
+**Current policy review order: B4, B5, then B6.** Assignment 2, B1, and B2 are complete. B4 has an open PR, B5 has a draft PR based on B4, and B6 is implemented locally on a branch based on B5. Aryan's telemetry and run-state work proceed separately.

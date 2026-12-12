@@ -89,20 +89,11 @@ public final class DslParser {
             int priority = parseNumber(context.INT().getText(), "priority");
             Condition condition = conditions.visit(context.condition());
             Action action = actions.visit(context.action());
-            if (action instanceof Action.Retry && !hasAttemptLimit(condition)) {
+            PolicyRule rule = new PolicyRule(name, priority, condition, action);
+            if (!rule.hasRequiredRetryLimit()) {
                 throw new IllegalArgumentException("retry needs an attempts < limit condition");
             }
-            return new PolicyRule(name, priority, condition, action);
-        }
-
-        private boolean hasAttemptLimit(Condition condition) {
-            if (condition instanceof Condition.AttemptsLessThan) {
-                return true;
-            }
-            if (condition instanceof Condition.And both) {
-                return hasAttemptLimit(both.left()) || hasAttemptLimit(both.right());
-            }
-            return false;
+            return rule;
         }
     }
 

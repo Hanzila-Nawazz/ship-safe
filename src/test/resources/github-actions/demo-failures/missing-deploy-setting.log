@@ -1,0 +1,8 @@
+Run if [ -z "${SHIPSAFE_DEMO_DEPLOY_TOKEN:-}" ]; then
+  if [ -z "${SHIPSAFE_DEMO_DEPLOY_TOKEN:-}" ]; then
+    echo 'Required deployment secret SHIPSAFE_DEMO_DEPLOY_TOKEN is missing' >&2
+    exit 1
+  fi
+  shell: /usr/bin/bash -e {0}
+Required deployment secret SHIPSAFE_DEMO_DEPLOY_TOKEN is missing
+Error: Process completed with exit code 1.
