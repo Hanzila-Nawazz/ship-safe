@@ -18,6 +18,7 @@ We are building a secure deployment incident agent for the SE314 semester projec
 | `docs/architecture/B5_ANTLR_PARSER.md` | B5 grammar, parser/AST boundary, controlled diagnostics, test evidence, and B6 handoff. |
 | `docs/architecture/B6_TEST_PLAN.md` | B6 rule evaluation cases, implementation evidence, and the GitHub Actions demo workflow. |
 | `docs/architecture/B7_ROOT_CAUSE_PLAN.md` | Job dependency search, expected results, and B7 verification. |
+| `docs/architecture/C3_INCIDENT_ADVICE.md` | Developer advice, evidence checks, provider setup, and C1 handoff. |
 | `docs/TEAM_WORK_PLAN.md` | Independent work split for Hanzila and Aryan after shared interfaces are agreed. |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties` | Java 17/Maven build and checked-in wrapper so teammates use the same command. |
 | `.gitignore`, `.gitattributes` | Keep generated/secret files out of Git and preserve wrapper script line endings. |
@@ -33,6 +34,7 @@ We are building a secure deployment incident agent for the SE314 semester projec
 | `src/main/java/edu/nust/seecs/shipsafe/policy/DslRuleEngine.java` | B6 evaluator that chooses a decision from a parsed policy and a structured failure. |
 | `src/main/java/edu/nust/seecs/shipsafe/diagnosis/WorkflowGraph.java` | B7 recursive search for candidate failed jobs and dependency paths. |
 | `src/test/java/edu/nust/seecs/shipsafe/diagnosis/WorkflowGraphTest.java` | B7 tests for paths, branching, incomplete data, cycles, and immutable results. |
+| `src/main/java/edu/nust/seecs/shipsafe/advice/` | C3 adviser, local Ollama provider, and optional hosted provider. |
 | `src/test/resources/github-actions/demo-failures/` | Three captured demo job logs with expected classifications for C1. |
 | `docs/assignment2/ASSIGNMENT_2_CONTEXT.md` | Design decisions, DSL vocabulary, status, audit history, and handoff notes. |
 | `docs/assignment2/ASSIGNMENT_2_README.md` | Plain-language guide to the submitted rule language; retained for the final project. |
@@ -49,7 +51,7 @@ We are building a secure deployment incident agent for the SE314 semester projec
 - B2 shared contracts and architecture notes merged into `main` through PR #2 at `d03052d` on 2026-12-12.
 - Aryan owns B3 immutable telemetry and the B4 run-state repository. Hanzila's B4 rule collection has an open PR.
 - B5 is in a draft PR based on B4. Hanzila reviewed B6 locally, pushed it, and opened a draft PR based on B5. Peer review and merge are pending.
-- B7 is implemented and tested locally. Three GitHub Actions runner excerpts are available for C1.
+- B7 has a draft PR based on B6. C3 passed the local Ollama check and is ready to commit for review. Three GitHub Actions runner excerpts are available for C1.
 
 ## Run and submission
 
@@ -57,4 +59,4 @@ From `src/policy/`, run `java PolicyExamplesVerifier.java`. It should end with `
 
 ## Next work
 
-Review B7 and its test results. Peer review and merge for the policy changes proceed in dependency order: B4, B5, B6, then B7. Aryan's telemetry and run-state work proceed separately.
+Commit the verified C3 changes and open a draft PR based on B7. Peer review and merge for the policy changes proceed in dependency order: B4, B5, B6, B7, then C3. Aryan owns C1 live log retrieval.
