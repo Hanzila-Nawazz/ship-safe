@@ -2,7 +2,7 @@
 
 This is the working plan for the semester project. We will complete **one numbered milestone at a time**. After each milestone, I will explain what changed, show how it was checked, and wait for your review and approval before starting the next one. Check a box only when its review gate is satisfied.
 
-The directory map and current file purposes are in `docs/README.md`. The independent ownership split for Hanzila and Aryan is in `docs/TEAM_WORK_PLAN.md`.
+The [directory map](README.md) and [ownership split](TEAM_WORK_PLAN.md) explain where to work. The [Aryan handoff](handoff/README.md) gives the review and integration sequence.
 
 ## What we are building
 
@@ -145,18 +145,22 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### D1. Complete the required bug-fix sprint
 
-**Status:** Hanzila reproduced and fixed a B7 defect on `bugfix/policy-diagnosis-depth`. The [first bug report](evidence/D1_DIAGNOSIS_DEPTH_BUG.md) includes the failing assertion, diagnosis, fix, and passing regression. Review and Aryan's second report are pending.
+**Status:** Hanzila pushed `bugfix/policy-diagnosis-depth` at `9c4dbc5` and opened a draft PR. The [first bug report](evidence/D1_DIAGNOSIS_DEPTH_BUG.md) includes the failing assertion, diagnosis, fix, and passing regression. Review and Aryan's second report are pending.
 
 - [ ] Identify two non-trivial baseline bugs found during development. For each, preserve the failing input/test, runtime assertion or diagnostic, localization reasoning, code fix, and passing regression test.
 - **Review gate:** Two short bug logs let a reviewer reproduce the problem and verify the fix.
 
 ### D2. Integrate and test end to end
 
+**Status:** A [policy and diagnosis runbook](handoff/DEMO.md) is ready and the current clean suite passed. Full integration and the final CLI demo remain pending.
+
 - [ ] Test log/event ingestion → parsing → AST evaluation → action → follow-up state, including invalid DSL, unknown log, failed repair validation, and repeated concurrent events.
 - [ ] Run the complete automated test suite and a clean offline demo. Check that public Javadocs, assertions, and safe defaults remain consistent.
 - **Review gate:** Core scenarios work from a clean checkout and failure cases end in a controlled escalation.
 
 ### D3. Prepare grading evidence and presentation
+
+**Status:** The [CEP evidence map](handoff/CEP_EVIDENCE.md) links the current code, tests, and design evidence to the rubric. The [handoff](handoff/README.md) lists remaining verification and review steps. Final evidence, integrated demo rehearsal, and viva preparation remain shared work.
 
 - [ ] Maintain `feature/*` and `bugfix/*` branches, atomic commits, merged PRs, and documented peer reviews throughout implementation.
 - [ ] Write a concise CEP mapping that links each rubric requirement to its code, tests, diagrams, or Git evidence. Prepare architecture and user documentation.
@@ -170,4 +174,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current policy review order: B4, B5, B6, B7, then C3.** Assignment 2, B1, and B2 are complete. B4 has an open PR, and B5, B6, and B7 are draft PRs. C3 passed its local model check and was pushed. Hanzila's D1 fix and report are ready for review on a separate branch based on C3. The next live integration checkpoint is C1 reading a failed GitHub Actions job and displaying its decision. Aryan owns C1, telemetry, run state, concurrency, and controlled actions. Both teammates still own the final integration and delivery checks.
+**Current policy review order: B4 → B5 → B6 → B7 → C3 → D1.** Assignment 2, B1, and B2 are complete. Hanzila's implementation and first bug report are pushed for peer review. His policy demo and grading handoff are documented. Aryan's next product checkpoint is C1 reading a failed GitHub Actions job and displaying its decision. Both teammates still own the final integration and delivery checks.
