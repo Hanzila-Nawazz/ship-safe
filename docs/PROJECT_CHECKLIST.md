@@ -134,7 +134,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### C3. Add AI-assisted recommendations for complex cases
 
-**Status:** Implemented and verified with the installed Ollama model on `feature/policy-ai-advice`. The Maven suite passed 40 tests with assertions enabled, including the local model smoke test. The hosted OpenAI check was skipped. The branch still needs a commit and peer review. See the [C3 evidence](architecture/C3_INCIDENT_ADVICE.md#local-model-evidence).
+**Status:** Implemented and verified with the installed Ollama model on `feature/policy-ai-advice`. The Maven suite passed 40 tests with assertions enabled, including the local model smoke test. The hosted OpenAI check was skipped. The branch was pushed at `3600a36` and awaits peer review. See the [C3 evidence](architecture/C3_INCIDENT_ADVICE.md#local-model-evidence).
 
 - [ ] Use a narrowly scoped model adapter to draft a possible cause and developer-facing fix suggestion from sanitized evidence; keep the DSL decision and safety boundary authoritative.
 - [ ] Record uncertainty and evidence; never let a model response directly execute a repository change.
@@ -144,6 +144,8 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 ## Part D — Evidence, teamwork, and final delivery
 
 ### D1. Complete the required bug-fix sprint
+
+**Status:** Hanzila reproduced and fixed a B7 defect on `bugfix/policy-diagnosis-depth`. The [first bug report](evidence/D1_DIAGNOSIS_DEPTH_BUG.md) includes the failing assertion, diagnosis, fix, and passing regression. Review and Aryan's second report are pending.
 
 - [ ] Identify two non-trivial baseline bugs found during development. For each, preserve the failing input/test, runtime assertion or diagnostic, localization reasoning, code fix, and passing regression test.
 - **Review gate:** Two short bug logs let a reviewer reproduce the problem and verify the fix.
@@ -168,4 +170,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current policy review order: B4, B5, B6, B7, then C3.** Assignment 2, B1, and B2 are complete. B4 has an open PR, and B5, B6, and B7 are draft PRs. C3 has passed its local model check and is ready to commit for review. The next live integration checkpoint is C1 reading a failed GitHub Actions job and displaying its decision. Aryan owns C1, telemetry, run state, concurrency, and controlled actions. Both teammates still own the final integration and delivery checks.
+**Current policy review order: B4, B5, B6, B7, then C3.** Assignment 2, B1, and B2 are complete. B4 has an open PR, and B5, B6, and B7 are draft PRs. C3 passed its local model check and was pushed. Hanzila's D1 fix and report are ready for review on a separate branch based on C3. The next live integration checkpoint is C1 reading a failed GitHub Actions job and displaying its decision. Aryan owns C1, telemetry, run state, concurrency, and controlled actions. Both teammates still own the final integration and delivery checks.

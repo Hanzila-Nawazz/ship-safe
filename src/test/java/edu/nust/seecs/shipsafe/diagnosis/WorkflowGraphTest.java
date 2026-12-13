@@ -106,6 +106,27 @@ class WorkflowGraphTest {
     }
 
     @Test
+    void revisitsSharedPrerequisiteAfterLongerPathHitsTheDepthLimit() {
+        for (Outcome sharedOutcome : List.of(SKIPPED, FAILED)) {
+            List<Job> jobs = new ArrayList<>();
+            jobs.add(job("deploy", SKIPPED, "chain-0", "shared"));
+            for (int i = 0; i < 126; i++) {
+                String next = i == 125 ? "shared" : "chain-" + (i + 1);
+                jobs.add(job("chain-" + i, SKIPPED, next));
+            }
+            jobs.add(job("shared", sharedOutcome, "build"));
+            jobs.add(job("build", FAILED));
+
+            var result = new WorkflowGraph(jobs).findRootCause("deploy");
+
+            assertEquals(List.of(new Candidate("build", List.of("deploy", "shared", "build"))),
+                    result.candidates(), "candidate with shared prerequisite " + sharedOutcome);
+            assertEquals(List.of(new Issue(IssueKind.DEPTH_LIMIT, "build")), result.issues());
+            assertFalse(result.complete(), "the long branch was still truncated");
+        }
+    }
+
+    @Test
     void ownsItsInputsAndReturnsImmutableEvidence() {
         var prerequisites = new ArrayList<>(List.of("build"));
         var jobs = new ArrayList<>(List.of(new Job("deploy", SKIPPED, prerequisites),

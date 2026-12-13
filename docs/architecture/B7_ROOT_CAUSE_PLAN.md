@@ -22,6 +22,8 @@ GitHub Actions uses `needs` to declare job dependencies. Job conditions can chan
 4. The result sorts candidates by job ID and retains the first path found for each candidate. Dependencies are visited in job ID order for repeatable results. An issue marks the diagnosis incomplete even when another branch leads to a known failure.
 5. During integration, ShipSafe can use a candidate's logs to build the structured failure that B6 evaluates. Ambiguous diagnoses and incomplete evidence should go to a developer before the diagnosis is used to choose a job for an automated action.
 
+The [D1 diagnosis fix](../evidence/D1_DIAGNOSIS_DEPTH_BUG.md) lets a shorter route revisit a shared job when an earlier visit was cut short by the depth limit. The result preserves the issue from the longer route and can now identify the candidate through the shorter one.
+
 ## Verification
 
 The clean Maven build passed 30 tests with assertions enabled, including nine B7 tests. Run from the repository root.

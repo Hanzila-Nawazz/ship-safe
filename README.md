@@ -13,7 +13,8 @@ The final product is a **runnable Java tool with a clear command-line view**. A 
 - **B5 ANTLR parser:** a draft PR from `feature/policy-antlr-parser` targets B4. The parser reads all ten submitted DSL rules and reports diagnostics for invalid rules. See the [B5 design note](docs/architecture/B5_ANTLR_PARSER.md).
 - **B6 rule evaluation:** Hanzila reviewed the evaluator and opened a draft PR from `feature/policy-rule-engine`. It depends on B5. All 15 baseline cases pass through the parser and evaluator. See the [B6 test plan](docs/architecture/B6_TEST_PLAN.md).
 - **B7 workflow diagnosis:** draft PR from `feature/policy-root-cause` based on B6. It follows job dependencies, shows candidate failed jobs and their paths, and flags incomplete diagnoses. See the [B7 design and tests](docs/architecture/B7_ROOT_CAUSE_PLAN.md).
-- **C3 developer advice:** implemented and verified locally with Ollama. The adviser adds evidence-linked guidance to an escalation while preserving the policy decision. See the [C3 evidence](docs/architecture/C3_INCIDENT_ADVICE.md#local-model-evidence).
+- **C3 developer advice:** verified with Ollama and pushed to `feature/policy-ai-advice` for review. The adviser adds evidence-linked guidance to an escalation while preserving the policy decision. See the [C3 evidence](docs/architecture/C3_INCIDENT_ADVICE.md#local-model-evidence).
+- **D1 bug-fix evidence:** Hanzila reproduced and fixed a diagnosis defect that hid a failed job reachable by a shorter route. See the [first bug report](docs/evidence/D1_DIAGNOSIS_DEPTH_BUG.md).
 - **GitHub Actions integration:** three runner log excerpts are saved for C1. Live integration, concurrency, controlled actions, and the final demo are tracked in the [project checklist](docs/PROJECT_CHECKLIST.md).
 
 ## Get started
