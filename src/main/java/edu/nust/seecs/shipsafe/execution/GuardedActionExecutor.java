@@ -1,0 +1,233 @@
+package edu.nust.seecs.shipsafe.execution;
+
+import edu.nust.seecs.shipsafe.concurrency.IncidentWorkerPool;
+import edu.nust.seecs.shipsafe.core.Action;
+import edu.nust.seecs.shipsafe.core.Decision;
+import edu.nust.seecs.shipsafe.core.FailureEvent;
+import edu.nust.seecs.shipsafe.github.GitHubActionsClient;
+import edu.nust.seecs.shipsafe.github.GitHubAdapterException;
+import edu.nust.seecs.shipsafe.state.ActionOutcome;
+import edu.nust.seecs.shipsafe.state.RunKey;
+import edu.nust.seecs.shipsafe.state.RunStateRepository;
+import edu.nust.seecs.shipsafe.state.RunStatus;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/**
+ * Guarded {@link ActionExecutor} that enforces retry caps, an explicit fixer allowlist,
+ * pre-PR validation, atomic action claims in {@link RunStateRepository}, and
+ * follow-up run verification.
+ */
+public final class GuardedActionExecutor implements ActionExecutor {
+
+    /** Default maximum prior retries permitted before escalating. */
+    public static final int DEFAULT_MAX_RETRIES = 2;
+
+    private final GitHubActionsClient gitHubClient;
+    private final RunStateRepository repository;
+    private final Map<String, AllowlistedFixer> allowlistedFixers;
+    private final FixValidator fixValidator;
+    private final RepairGateway repairGateway;
+    private final Supplier<Map<String, String>> candidateFilesSupplier;
+    private final String baseBranch;
+    private final int maxRetries;
+
+    /**
+     * Creates a guarded executor with all safety boundaries configured.
+     *
+     * @param gitHubClient GitHub Actions client for retries and follow-up observation
+     * @param repository synchronized run-state repository
+     * @param allowlistedFixers map of allowed fixer names to deterministic fixers
+     * @param fixValidator validator run before opening any repair PR
+     * @param repairGateway gateway for opening repair PRs on a separate branch
+     * @param candidateFilesSupplier supplier of candidate files for deterministic repair
+     * @param baseBranch protected target branch for repair PRs (e.g., {@code main})
+     * @param maxRetries maximum allowed prior attempts for retries
+     */
+    public GuardedActionExecutor(
+            GitHubActionsClient gitHubClient,
+            RunStateRepository repository,
+            Map<String, AllowlistedFixer> allowlistedFixers,
+            FixValidator fixValidator,
+            RepairGateway repairGateway,
+            Supplier<Map<String, String>> candidateFilesSupplier,
+            String baseBranch,
+            int maxRetries) {
+        if (gitHubClient == null || repository == null || allowlistedFixers == null
+                || fixValidator == null || repairGateway == null || candidateFilesSupplier == null) {
+            throw new IllegalArgumentException("executor dependencies must not be null");
+        }
+        if (baseBranch == null || baseBranch.isBlank()) {
+            throw new IllegalArgumentException("baseBranch must not be blank");
+        }
+        if (maxRetries < 0) {
+            throw new IllegalArgumentException("maxRetries must not be negative");
+        }
+        this.gitHubClient = gitHubClient;
+        this.repository = repository;
+        this.allowlistedFixers = Map.copyOf(allowlistedFixers);
+        this.fixValidator = fixValidator;
+        this.repairGateway = repairGateway;
+        this.candidateFilesSupplier = candidateFilesSupplier;
+        this.baseBranch = baseBranch.strip();
+        this.maxRetries = maxRetries;
+    }
+
+    @Override
+    public ActionOutcome execute(FailureEvent event, Decision decision) {
+        if (event == null || decision == null) {
+            throw new IllegalArgumentException("event and decision must not be null");
+        }
+        RunKey runKey = new RunKey(event.repository(), event.runId());
+        String actionKey = IncidentWorkerPool.actionKeyFor(event, decision);
+
+        if (!repository.claim(runKey, actionKey)) {
+            return recordEscalation(
+                    runKey,
+                    decision.ruleName(),
+                    "Duplicate action suppressed for key " + actionKey);
+        }
+
+        Action action = decision.action();
+        if (action instanceof Action.Retry retry) {
+            return executeRetry(event, decision, runKey, retry);
+        }
+        if (action instanceof Action.ProposeFix proposeFix) {
+            return executeRepair(event, decision, runKey, proposeFix);
+        }
+        return recordEscalation(
+                runKey,
+                decision.ruleName(),
+                action instanceof Action.Suggest suggest ? suggest.message() : decision.reason());
+    }
+
+    /**
+     * Observes the follow-up status of a retried or repaired run and updates {@link RunStateRepository}.
+     *
+     * @param runKey non-null run identifier
+     * @return recorded {@link ActionOutcome} reflecting follow-up verification
+     */
+    public ActionOutcome verifyFollowUp(RunKey runKey) {
+        if (runKey == null) {
+            throw new IllegalArgumentException("runKey must not be null");
+        }
+        try {
+            String conclusion = gitHubClient.fetchRunConclusion(runKey.repository(), runKey.runId());
+            if ("success".equalsIgnoreCase(conclusion)) {
+                ActionOutcome resolved = new ActionOutcome(
+                        runKey,
+                        "FOLLOW_UP",
+                        new Action.Suggest("Follow-up run succeeded"),
+                        RunStatus.RESOLVED,
+                        "Follow-up run " + runKey.runId() + " completed with conclusion=success",
+                        Instant.now());
+                repository.record(resolved);
+                return resolved;
+            }
+            return recordEscalation(
+                    runKey,
+                    "FOLLOW_UP",
+                    "Follow-up run " + runKey.runId() + " did not succeed (conclusion=" + conclusion + ")");
+        } catch (GitHubAdapterException ex) {
+            return recordEscalation(
+                    runKey,
+                    "FOLLOW_UP",
+                    "Follow-up verification failed: " + ex.getMessage());
+        }
+    }
+
+    private ActionOutcome executeRetry(FailureEvent event, Decision decision, RunKey runKey, Action.Retry retry) {
+        if (event.attempts() >= maxRetries) {
+            return recordEscalation(
+                    runKey,
+                    decision.ruleName(),
+                    "Retry cap reached (" + event.attempts() + "/" + maxRetries + "); escalating to developer");
+        }
+        try {
+            gitHubClient.rerunFailedJobs(event.repository(), event.runId());
+            ActionOutcome outcome = new ActionOutcome(
+                    runKey,
+                    decision.ruleName(),
+                    retry,
+                    RunStatus.RETRY_REQUESTED,
+                    "Requested bounded retry (delay=" + retry.delaySeconds() + "s, attempt=" + (event.attempts() + 1) + ")",
+                    Instant.now());
+            repository.record(outcome);
+            return outcome;
+        } catch (GitHubAdapterException ex) {
+            return recordEscalation(
+                    runKey,
+                    decision.ruleName(),
+                    "GitHub retry request failed: " + ex.getMessage());
+        }
+    }
+
+    private ActionOutcome executeRepair(FailureEvent event, Decision decision, RunKey runKey, Action.ProposeFix proposeFix) {
+        AllowlistedFixer fixer = allowlistedFixers.get(proposeFix.fixerName());
+        if (fixer == null) {
+            return recordEscalation(
+                    runKey,
+                    decision.ruleName(),
+                    "Rejected non-allowlisted fixer: " + proposeFix.fixerName());
+        }
+
+        FixProposal proposal = fixer.prepareFix(event, candidateFilesSupplier.get());
+        if (proposal.updatedFiles().isEmpty()) {
+            return recordEscalation(
+                    runKey,
+                    decision.ruleName(),
+                    "Fixer " + fixer.name() + " produced no deterministic file updates; escalating");
+        }
+
+        FixValidator.ValidationResult validation = fixValidator.validate(proposal);
+        if (!validation.passed()) {
+            return recordEscalation(
+                    runKey,
+                    decision.ruleName(),
+                    "Repair validation failed for " + fixer.name() + ": " + validation.message());
+        }
+
+        String repairBranch = "shipsafe/fix-" + fixer.name().replace('_', '-') + "-" + event.runId();
+        String title = "ShipSafe: apply " + fixer.name() + " for run " + event.runId();
+        String body = "Matched rule: `" + decision.ruleName() + "`\n\n"
+                + proposal.summary() + "\n\n"
+                + "Validation: " + validation.message();
+        try {
+            String prUrl = repairGateway.openRepairPullRequest(
+                    event.repository(),
+                    baseBranch,
+                    repairBranch,
+                    title,
+                    body,
+                    proposal.updatedFiles());
+            ActionOutcome outcome = new ActionOutcome(
+                    runKey,
+                    decision.ruleName(),
+                    proposeFix,
+                    RunStatus.REPAIR_PROPOSED,
+                    "Opened validated repair PR on branch " + repairBranch + ": " + prUrl,
+                    Instant.now());
+            repository.record(outcome);
+            return outcome;
+        } catch (RuntimeException ex) {
+            return recordEscalation(
+                    runKey,
+                    decision.ruleName(),
+                    "Failed to open repair PR: " + ex.getMessage());
+        }
+    }
+
+    private ActionOutcome recordEscalation(RunKey runKey, String ruleName, String summary) {
+        ActionOutcome outcome = new ActionOutcome(
+                runKey,
+                ruleName,
+                new Action.Escalate(summary),
+                RunStatus.ESCALATED,
+                summary,
+                Instant.now());
+        repository.record(outcome);
+        return outcome;
+    }
+}
