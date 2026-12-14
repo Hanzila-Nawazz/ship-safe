@@ -31,6 +31,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class IncidentWorkerPool implements AutoCloseable {
 
+    private static final ThreadLocal<String> ACTIVE_WORKER_CLAIM = new ThreadLocal<>();
+
     private final FailureEventQueue queue;
     private final RuleEngine ruleEngine;
     private final RunStateRepository repository;
@@ -159,6 +161,21 @@ public final class IncidentWorkerPool implements AutoCloseable {
         return "escalate:" + decision.ruleName();
     }
 
+    /**
+     * Returns whether the current worker thread already holds the claim for {@code (runKey, actionKey)}.
+     *
+     * @param runKey run identifier
+     * @param actionKey action claim key
+     * @return {@code true} if the current thread acquired this claim in {@link #processSingle}
+     */
+    public static boolean holdsActiveClaim(RunKey runKey, String actionKey) {
+        if (runKey == null || actionKey == null) {
+            return false;
+        }
+        String expected = runKey.repository() + "|" + runKey.runId() + "|" + actionKey.strip();
+        return expected.equals(ACTIVE_WORKER_CLAIM.get());
+    }
+
     private void runWorkerLoop() {
         while (running.get() || !queue.isEmpty()) {
             try {
@@ -184,7 +201,13 @@ public final class IncidentWorkerPool implements AutoCloseable {
                 duplicateSkippedCount.incrementAndGet();
                 return;
             }
-            ActionOutcome outcome = actionHandler.handle(event, decision);
+            ACTIVE_WORKER_CLAIM.set(runKey.repository() + "|" + runKey.runId() + "|" + actionKey.strip());
+            ActionOutcome outcome;
+            try {
+                outcome = actionHandler.handle(event, decision);
+            } finally {
+                ACTIVE_WORKER_CLAIM.remove();
+            }
             if (outcome == null) {
                 throw new IllegalStateException("actionHandler returned null outcome");
             }

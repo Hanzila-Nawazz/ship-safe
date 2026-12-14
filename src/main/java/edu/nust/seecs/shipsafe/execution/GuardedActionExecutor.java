@@ -83,7 +83,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
         RunKey runKey = new RunKey(event.repository(), event.runId());
         String actionKey = IncidentWorkerPool.actionKeyFor(event, decision);
 
-        if (!repository.claim(runKey, actionKey)) {
+        if (!IncidentWorkerPool.holdsActiveClaim(runKey, actionKey) && !repository.claim(runKey, actionKey)) {
             return recordEscalation(
                     runKey,
                     decision.ruleName(),
