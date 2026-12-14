@@ -1,0 +1,204 @@
+package edu.nust.seecs.shipsafe.concurrency;
+
+import edu.nust.seecs.shipsafe.core.Action;
+import edu.nust.seecs.shipsafe.core.Decision;
+import edu.nust.seecs.shipsafe.core.FailureEvent;
+import edu.nust.seecs.shipsafe.core.RuleEngine;
+import edu.nust.seecs.shipsafe.state.ActionOutcome;
+import edu.nust.seecs.shipsafe.state.RunKey;
+import edu.nust.seecs.shipsafe.state.RunStateRepository;
+import edu.nust.seecs.shipsafe.state.RunStatus;
+
+import java.time.Instant;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Multi-worker incident processor that drains a {@link FailureEventQueue},
+ * evaluates each event with {@link RuleEngine}, and coordinates through
+ * {@link RunStateRepository#claim(RunKey, String)} so duplicate or simultaneous
+ * events for the same run never execute the same action twice.
+ *
+ * <p>Thread safety:
+ * <ul>
+ *   <li>Queue handoff uses {@link FailureEventQueue} backed by {@code LinkedBlockingQueue}.</li>
+ *   <li>Per-run state and action claims are protected by {@link RunStateRepository}'s monitor lock.</li>
+ *   <li>Worker counters use lock-free {@link AtomicInteger} and {@link AtomicBoolean} flags.</li>
+ * </ul>
+ */
+public final class IncidentWorkerPool implements AutoCloseable {
+
+    private final FailureEventQueue queue;
+    private final RuleEngine ruleEngine;
+    private final RunStateRepository repository;
+    private final ActionHandler actionHandler;
+    private final ExecutorService executor;
+    private final int workerCount;
+    private final AtomicBoolean running = new AtomicBoolean(false);
+    private final AtomicInteger processedCount = new AtomicInteger(0);
+    private final AtomicInteger duplicateSkippedCount = new AtomicInteger(0);
+    private final AtomicInteger errorCount = new AtomicInteger(0);
+
+    /**
+     * Creates a worker pool wired to the shared queue, rule engine, repository, and action handler.
+     *
+     * @param workerCount number of concurrent worker threads; must be positive
+     * @param queue shared thread-safe event queue
+     * @param ruleEngine policy evaluator
+     * @param repository synchronized run-state repository
+     * @param actionHandler handler invoked at most once per claimed {@code (runKey, actionKey)}
+     * @throws IllegalArgumentException if {@code workerCount <= 0} or any dependency is null
+     */
+    public IncidentWorkerPool(
+            int workerCount,
+            FailureEventQueue queue,
+            RuleEngine ruleEngine,
+            RunStateRepository repository,
+            ActionHandler actionHandler) {
+        if (workerCount <= 0) {
+            throw new IllegalArgumentException("workerCount must be positive");
+        }
+        if (queue == null || ruleEngine == null || repository == null || actionHandler == null) {
+            throw new IllegalArgumentException("queue, ruleEngine, repository, and actionHandler must not be null");
+        }
+        this.workerCount = workerCount;
+        this.queue = queue;
+        this.ruleEngine = ruleEngine;
+        this.repository = repository;
+        this.actionHandler = actionHandler;
+        AtomicInteger threadIds = new AtomicInteger(1);
+        this.executor = Executors.newFixedThreadPool(workerCount, runnable -> {
+            Thread thread = new Thread(runnable, "shipsafe-worker-" + threadIds.getAndIncrement());
+            thread.setDaemon(true);
+            return thread;
+        });
+    }
+
+    /**
+     * Starts the worker threads if not already started.
+     *
+     * @implNote Precondition: pool has not been closed. Postcondition: {@code workerCount}
+     * workers are polling the shared queue.
+     */
+    public void start() {
+        if (running.compareAndSet(false, true)) {
+            for (int i = 0; i < workerCount; i++) {
+                executor.submit(this::runWorkerLoop);
+            }
+        }
+    }
+
+    /**
+     * Stops accepting new loop iterations, drains remaining queued events, and awaits termination.
+     *
+     * @param timeout maximum wait duration
+     * @param unit time unit for {@code timeout}
+     * @return {@code true} if all workers terminated cleanly within the timeout
+     * @throws InterruptedException if interrupted while awaiting termination
+     */
+    public boolean stopAndAwait(long timeout, TimeUnit unit) throws InterruptedException {
+        running.set(false);
+        executor.shutdown();
+        return executor.awaitTermination(timeout, unit);
+    }
+
+    @Override
+    public void close() {
+        running.set(false);
+        executor.shutdownNow();
+    }
+
+    /**
+     * Returns the number of events whose action was claimed and handled.
+     *
+     * @return non-negative count
+     */
+    public int processedCount() {
+        return processedCount.get();
+    }
+
+    /**
+     * Returns the number of duplicate events skipped because the action was already claimed.
+     *
+     * @return non-negative count
+     */
+    public int duplicateSkippedCount() {
+        return duplicateSkippedCount.get();
+    }
+
+    /**
+     * Returns the number of events that encountered an unexpected exception during handling.
+     *
+     * @return non-negative count
+     */
+    public int errorCount() {
+        return errorCount.get();
+    }
+
+    /**
+     * Derives the idempotency claim key for a failure event and its policy decision.
+     *
+     * @param event failure event
+     * @param decision policy decision
+     * @return non-blank claim key
+     */
+    public static String actionKeyFor(FailureEvent event, Decision decision) {
+        Action action = decision.action();
+        if (action instanceof Action.Retry) {
+            return "retry:attempt-" + event.attempts();
+        }
+        if (action instanceof Action.ProposeFix fix) {
+            return "propose_fix:" + fix.fixerName();
+        }
+        if (action instanceof Action.Suggest) {
+            return "suggest:" + decision.ruleName();
+        }
+        return "escalate:" + decision.ruleName();
+    }
+
+    private void runWorkerLoop() {
+        while (running.get() || !queue.isEmpty()) {
+            try {
+                FailureEvent event = queue.poll(25, TimeUnit.MILLISECONDS);
+                if (event == null) {
+                    continue;
+                }
+                processSingle(event);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+    }
+
+    private void processSingle(FailureEvent event) {
+        RunKey runKey = new RunKey(event.repository(), event.runId());
+        try {
+            repository.markObserved(runKey);
+            Decision decision = ruleEngine.evaluate(event);
+            String actionKey = actionKeyFor(event, decision);
+            if (!repository.claim(runKey, actionKey)) {
+                duplicateSkippedCount.incrementAndGet();
+                return;
+            }
+            ActionOutcome outcome = actionHandler.handle(event, decision);
+            if (outcome == null) {
+                throw new IllegalStateException("actionHandler returned null outcome");
+            }
+            repository.record(outcome);
+            processedCount.incrementAndGet();
+        } catch (RuntimeException ex) {
+            errorCount.incrementAndGet();
+            repository.record(new ActionOutcome(
+                    runKey,
+                    "WORKER_ERROR",
+                    new Action.Escalate("Worker processing failed safely: " + ex.getMessage()),
+                    RunStatus.ESCALATED,
+                    "Worker error escalated safely: " + ex.getMessage(),
+                    Instant.now()));
+        }
+    }
+}
