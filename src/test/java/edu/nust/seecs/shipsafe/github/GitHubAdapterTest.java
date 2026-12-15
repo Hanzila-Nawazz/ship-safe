@@ -78,6 +78,18 @@ class GitHubAdapterTest {
     }
 
     @Test
+    void retainsTheCompilerDiagnosticAfterLongRunnerSetup() {
+        String log = "Runner setup information\n".repeat(150)
+                + "2026-12-12T14:19:33Z Broken.java:2: error: incompatible types: String cannot be converted to int\n";
+        SavedLogFailureSource source = new SavedLogFailureSource(Map.of("compile-failure", log));
+
+        FailureEvent event = source.load("owner/repo", "48984716873", "compile-failure");
+
+        assertEquals("compilation_error", event.kind());
+        assertTrue(event.evidence().contains("Broken.java:2: error: incompatible types"));
+    }
+
+    @Test
     void echoedScriptCommandAloneIsInsufficientEvidenceForMissingSecret() {
         LogClassifier.Classification classification = LogClassifier.classify("missing-deploy-setting", COMMAND_ONLY_ECHO_LOG);
         assertEquals("unknown", classification.kind());
