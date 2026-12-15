@@ -46,6 +46,17 @@ class TelemetryImmutabilityTest {
     }
 
     @Test
+    void marksSingleOversizedLineAsTruncated() {
+        String oversizedLine = "error: " + "x".repeat(LogExcerpt.MAX_TOTAL_CHARS + 500);
+        LogExcerpt excerpt = LogExcerpt.fromText("compile-failure", oversizedLine);
+
+        assertTrue(excerpt.isTruncated());
+        assertEquals(1, excerpt.lines().size());
+        assertTrue(excerpt.asEvidenceText().endsWith("... [truncated]"));
+        assertTrue(excerpt.asEvidenceText().length() <= LogExcerpt.MAX_TOTAL_CHARS);
+    }
+
+    @Test
     void handlesEmptyLogsSafely() {
         LogExcerpt empty = LogExcerpt.fromText("empty-job", "");
         assertFalse(empty.isTruncated());
