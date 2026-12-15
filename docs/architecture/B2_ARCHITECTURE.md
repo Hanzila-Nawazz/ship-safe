@@ -2,7 +2,7 @@
 
 ## Purpose and review status
 
-This is the handoff design for ShipSafe. B1 supplies a repeatable Java build and was verified by Aryan from a fresh clone before PR #1 merged. B2 gives Hanzila's policy work and Aryan's telemetry/operations work a common language. Hanzila reviewed the draft on 2026-12-11; **Aryan's B2 contract review is still pending**.
+This is the handoff design for ShipSafe. B1 supplies a repeatable Java build and was verified by Aryan from a fresh clone before PR #1 merged. B2 gives Hanzila's policy work and Aryan's telemetry/operations work a common language. B2 merged through PR #2 at `d03052d` on 2026-12-12; its shared-contract review gate is complete.
 
 The first real input is a failed GitHub Actions job. Saved fixtures provide a repeatable offline demo. One input becomes one normalized `FailureEvent`; the DSL engine returns one `Decision`. Only the action executor may perform an external action. AI-assisted diagnosis may add developer advice for complex failures, but it may not replace the DSL decision or trigger a retry or repair.
 
@@ -118,4 +118,4 @@ Public Java APIs have Javadoc parameters, return/exception behavior where applic
 
 ## Review gate
 
-Hanzila checks that the four DSL fields, four actions, and diagrams match the submitted rules. Aryan checks that a GitHub adapter can produce this event and an executor can consume this decision without needing policy internals. Both run `./mvnw` or `mvnw.cmd` `clean test` and review the fake-flow test. After their review, B2 can be approved and its contracts used for parallel implementation.
+The B2 review gate closed when PR #2 merged. The diagrams, four DSL fields, four actions, fake-flow test, and shared handoff contracts are the agreed baseline for parallel implementation. Changes to these shared contracts still need review by both teammates.

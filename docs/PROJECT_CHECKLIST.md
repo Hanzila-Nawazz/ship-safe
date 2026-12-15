@@ -29,7 +29,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### A2. Write the ten Assignment 2 rules
 
-**Status:** Approved by user. `src/assignment2/deployment_rules.dsl` contains the ten rules.
+**Status:** Approved by user. `src/policy/deployment_rules.dsl` contains the ten rules; its content is unchanged after the project-focused folder rename.
 
 - [x] Create one `.dsl` source file with ten distinct, named rules for: network timeout; API rate limit; known flaky test; formatting/import-order failure; compilation failure; ordinary test failure; missing secret; repository permission failure; dependency security finding; failed deployment health check.
 - [x] Give retries an attempt limit. Route secrets, permissions, security findings, and health failures to a developer. Only the formatting/import rule may propose a code fix at this stage.
@@ -58,11 +58,11 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B2. Specify architecture, contracts, and test partitions
 
-**Status:** Draft component/data-flow diagrams, shared Java contracts, test partitions, and fake-flow tests are in `docs/architecture/B2_ARCHITECTURE.md` and `src/`. The B2 contract test passes with the B1 build. Hanzila reviewed the draft on 2026-12-11, and the branch is pushed. A B2 PR, Aryan's shared-contract review, and the B2 merge remain pending; keep the final gate open until then.
+**Status:** Complete. The architecture, shared contracts, test partitions, and fake-flow tests merged through PR #2 at `d03052d` on 2026-12-12. The shared B2 gate is closed; the team can work in parallel.
 
-- [ ] Draw class and data-flow diagrams for log adapter, immutable event, rule parser/AST, decision engine, action executor, and run-state repository.
-- [ ] Write public-method Javadocs with parameters, returns, exceptions, preconditions, and postconditions. Define expected behavior before implementing each component.
-- [ ] List black-box equivalence classes and boundary cases for rules, retries, malformed input, recursion, and concurrent events. Write the first tests before the corresponding business logic.
+- [x] Draw class and data-flow diagrams for log adapter, immutable event, rule parser/AST, decision engine, action executor, and run-state repository.
+- [x] Write public-method Javadocs with parameters, returns, exceptions, preconditions, and postconditions. Define expected behavior before implementing each component.
+- [x] List black-box equivalence classes and boundary cases for rules, retries, malformed input, recursion, and concurrent events. Write the first tests before the corresponding business logic.
 - **Review gate:** Every component has a clear responsibility and interface; tests describe both normal and failure cases.
 
 ### B3. Build immutable telemetry and decision values
@@ -74,6 +74,8 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B4. Build the rule/run-state ADTs
 
+**Status:** Hanzila's rule collection and tests are implemented on `feature/policy-rule-adt` and await review. Aryan owns the separate run-state repository. Keep the overall B4 boxes open until both ADTs meet the review gate.
+
 - [ ] Implement the rule collection and run-state repository as focused ADTs. Document each abstraction function (AF) and representation invariant (RI).
 - [ ] Add a private `checkRep()` to each applicable ADT and call `assert checkRep()` at the start and end of its public methods as the CEP requires.
 - [ ] Test invalid states, ownership of collections, and attempted external mutation.
@@ -81,12 +83,16 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B5. Parse the Assignment 2 language with ANTLR
 
+**Status:** Implemented on `feature/policy-antlr-parser` and awaiting Hanzila's milestone review. The branch is based on the open B4 policy branch. All ten unchanged rules parse, malformed input yields line/column diagnostics, and the clean assertion-enabled build passes 15 tests. See `docs/architecture/B5_ANTLR_PARSER.md`. Keep the boxes open until review and PR merge.
+
 - [ ] Turn the accepted A1 syntax into a `.g4` grammar without changing the meaning of the ten submitted rules.
 - [ ] Build typed AST nodes using a custom ANTLR visitor. Return useful line/column errors for bad syntax without crashing the main application.
 - [ ] Parse all ten rules and test malformed rules and boundary expressions.
 - **Review gate:** The original Assignment 2 file parses into inspectable AST objects; bad input produces controlled diagnostics.
 
 ### B6. Execute rules against events
+
+**Status:** Implemented and tested on `feature/policy-rule-engine`, based on B5. All 15 baseline examples pass through the real parser and evaluator. The clean build passes 21 tests with assertions enabled. See [B6 test evidence](architecture/B6_TEST_PLAN.md). Review is pending.
 
 - [ ] Evaluate AST conditions against structured telemetry; select a deterministic winning rule; produce a decision containing the matched rule and evidence.
 - [ ] Enforce retry limits and a safe default escalation when nothing matches. Keep evaluation separate from side effects.
@@ -156,4 +162,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current review gate: B2.** B1 is verified, approved, and merged. Hanzila reviewed B2's draft architecture and shared contracts on a pushed branch; open its PR for Aryan's contract review. Begin parallel feature work after B2 is agreed and merged.
+**Current policy review order: B4, B5, then B6.** Assignment 2, B1, and B2 are complete. B4 has an open PR, B5 has a draft PR based on B4, and B6 is implemented locally on a branch based on B5. Aryan's telemetry and run-state work proceed separately.
