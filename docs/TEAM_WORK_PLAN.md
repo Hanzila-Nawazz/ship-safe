@@ -34,4 +34,4 @@ The interface between lanes stays simple: **Aryan's adapter creates a `FailureEv
 
 ## Current parallel work
 
-Aryan owns B3 immutable telemetry and the separate B4 run-state repository. Hanzila's B4 rule collection has an open PR, and B5, B6, and B7 have draft PRs. Hanzila's [C3 advice component](architecture/C3_INCIDENT_ADVICE.md) passed verification with the local Ollama model and is ready to commit for review. Peer review and merge proceed in dependency order: B4, B5, B6, B7, then C3. Aryan owns the C1 GitHub adapter that will supply live events.
+Aryan owns B3 immutable telemetry and the separate B4 run-state repository. Hanzila's B4 rule collection has an open PR, and B5, B6, and B7 have draft PRs. Hanzila's [C3 advice component](architecture/C3_INCIDENT_ADVICE.md) passed verification with the local Ollama model and was pushed for review. Peer review and merge proceed in dependency order: B4, B5, B6, then B7 and C3. Hanzila's [D1 fix and report](evidence/D1_DIAGNOSIS_DEPTH_BUG.md) are on a separate branch based on C3. Aryan owns the C1 GitHub adapter and the second D1 report.

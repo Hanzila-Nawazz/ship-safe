@@ -20,6 +20,9 @@ import java.util.TreeMap;
  */
 public final class WorkflowGraph {
     private static final int MAX_PATH_JOBS = 128;
+    private static final Branch NO_FAILURE = new Branch(false, false);
+    private static final Branch FOUND_FAILURE = new Branch(true, false);
+    private static final Branch DEPTH_CUTOFF = new Branch(false, true);
 
     private final Map<String, Job> jobsById;
 
@@ -158,59 +161,71 @@ public final class WorkflowGraph {
         }
     }
 
+    private record Branch(boolean hasFailure, boolean depthLimited) { }
+
+    private record Exploration(Branch result, int remainingDepth) {
+        boolean covers(int availableDepth) {
+            return !result.depthLimited() || remainingDepth >= availableDepth;
+        }
+    }
+
     private final class Search {
         private final List<String> path = new ArrayList<>();
         private final Set<String> active = new HashSet<>();
         private final Set<String> cycleJobs = new HashSet<>();
-        private final Map<String, Boolean> explored = new HashMap<>();
+        private final Map<String, Exploration> explored = new HashMap<>();
         private final Map<String, Candidate> candidates = new TreeMap<>();
         private final Set<Issue> issues = new LinkedHashSet<>();
 
-        // Reports whether this branch contains an observed failed job.
-        private boolean trace(String jobId) {
+        // Reports observed failures and whether the traversal ran out of depth.
+        private Branch trace(String jobId) {
             Job job = jobsById.get(jobId);
             if (active.contains(jobId)) {
                 issues.add(new Issue(IssueKind.CYCLE, jobId));
                 cycleJobs.addAll(path.subList(path.indexOf(jobId), path.size()));
-                return job.outcome() == Outcome.FAILED;
+                return job.outcome() == Outcome.FAILED ? FOUND_FAILURE : NO_FAILURE;
             }
-            Boolean previous = explored.get(jobId);
-            if (previous != null) {
-                return previous;
+            int remainingDepth = MAX_PATH_JOBS - path.size();
+            Exploration previous = explored.get(jobId);
+            if (previous != null && previous.covers(remainingDepth)) {
+                return previous.result();
             }
             if (job == null) {
                 issues.add(new Issue(IssueKind.MISSING_JOB, jobId));
-                return false;
+                return NO_FAILURE;
             }
             if (job.outcome() == Outcome.UNKNOWN) {
                 issues.add(new Issue(IssueKind.UNKNOWN_OUTCOME, jobId));
-                return false;
+                return NO_FAILURE;
             }
             if (job.outcome() == Outcome.SUCCEEDED) {
-                return false;
+                return NO_FAILURE;
             }
-            if (path.size() >= MAX_PATH_JOBS) {
+            if (remainingDepth == 0) {
                 issues.add(new Issue(IssueKind.DEPTH_LIMIT, jobId));
-                return false;
+                return DEPTH_CUTOFF;
             }
 
             path.add(jobId);
             active.add(jobId);
             boolean upstreamFailed = false;
+            boolean depthLimited = false;
             for (String prerequisite : job.prerequisites()) {
-                if (trace(prerequisite)) {
-                    upstreamFailed = true;
-                }
+                Branch upstream = trace(prerequisite);
+                upstreamFailed |= upstream.hasFailure();
+                depthLimited |= upstream.depthLimited();
             }
             boolean thisJobFailed = job.outcome() == Outcome.FAILED;
-            if (thisJobFailed && !upstreamFailed && !cycleJobs.contains(jobId)) {
+            // A depth cutoff cannot establish that this job has no failed prerequisite.
+            if (thisJobFailed && !upstreamFailed && !depthLimited
+                    && !cycleJobs.contains(jobId) && !candidates.containsKey(jobId)) {
                 candidates.put(jobId, new Candidate(jobId, path));
             }
             active.remove(jobId);
             path.remove(path.size() - 1);
-            boolean hasFailure = thisJobFailed || upstreamFailed;
-            explored.put(jobId, hasFailure);
-            return hasFailure;
+            Branch result = new Branch(thisJobFailed || upstreamFailed, depthLimited);
+            explored.put(jobId, new Exploration(result, remainingDepth));
+            return result;
         }
     }
 }
