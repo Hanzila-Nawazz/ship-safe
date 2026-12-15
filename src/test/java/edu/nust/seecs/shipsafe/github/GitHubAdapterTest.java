@@ -179,4 +179,70 @@ class GitHubAdapterTest {
         assertTrue(jobs.get(0).isFailure());
         assertEquals("", jobs.get(1).conclusion());
     }
+
+    @Test
+    void parsesRealGitHubFieldOrderAcrossThreeJobs() {
+        String realShapeJson = """
+                {
+                  "total_count": 3,
+                  "jobs": [
+                    {
+                      "id": 48984720001,
+                      "run_id": 48984716873,
+                      "workflow_name": "ShipSafe Demo Failures",
+                      "head_branch": "main",
+                      "run_attempt": 1,
+                      "status": "completed",
+                      "conclusion": "failure",
+                      "started_at": "2026-12-12T10:00:00Z",
+                      "completed_at": "2026-12-12T10:00:15Z",
+                      "name": "compile-failure",
+                      "steps": [
+                        {"name": "Compile Java", "status": "completed", "conclusion": "failure", "number": 1}
+                      ]
+                    },
+                    {
+                      "id": 48984720002,
+                      "run_id": 48984716873,
+                      "workflow_name": "ShipSafe Demo Failures",
+                      "head_branch": "main",
+                      "run_attempt": 1,
+                      "status": "completed",
+                      "conclusion": "failure",
+                      "started_at": "2026-12-12T10:00:00Z",
+                      "completed_at": "2026-12-12T10:00:18Z",
+                      "name": "test-failure",
+                      "steps": [
+                        {"name": "Run a Java test", "status": "completed", "conclusion": "failure", "number": 1}
+                      ]
+                    },
+                    {
+                      "id": 48984720003,
+                      "run_id": 48984716873,
+                      "workflow_name": "ShipSafe Demo Failures",
+                      "head_branch": "main",
+                      "run_attempt": 1,
+                      "status": "completed",
+                      "conclusion": "failure",
+                      "started_at": "2026-12-12T10:00:00Z",
+                      "completed_at": "2026-12-12T10:00:12Z",
+                      "name": "missing-deploy-setting",
+                      "steps": [
+                        {"name": "Validate deployment settings", "status": "completed", "conclusion": "failure", "number": 1}
+                      ]
+                    }
+                  ]
+                }
+                """;
+
+        List<WorkflowJob> jobs = HttpGitHubActionsClient.parseJobsJson(realShapeJson);
+        assertEquals(3, jobs.size());
+        assertEquals(List.of("48984720001", "48984720002", "48984720003"),
+                jobs.stream().map(WorkflowJob::jobId).toList());
+        assertEquals(List.of("compile-failure", "test-failure", "missing-deploy-setting"),
+                jobs.stream().map(WorkflowJob::name).toList());
+        assertEquals(List.of("failure", "failure", "failure"),
+                jobs.stream().map(WorkflowJob::conclusion).toList());
+        assertEquals(List.of("Compile Java"), jobs.get(0).failedSteps());
+    }
 }
