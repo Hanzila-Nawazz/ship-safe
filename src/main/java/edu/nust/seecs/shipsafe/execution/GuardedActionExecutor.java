@@ -33,6 +33,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
     private final Supplier<Map<String, String>> candidateFilesSupplier;
     private final String baseBranch;
     private final int maxRetries;
+    private final Sleeper sleeper;
 
     /**
      * Creates a guarded executor with all safety boundaries configured.
@@ -55,8 +56,27 @@ public final class GuardedActionExecutor implements ActionExecutor {
             Supplier<Map<String, String>> candidateFilesSupplier,
             String baseBranch,
             int maxRetries) {
+        this(gitHubClient, repository, allowlistedFixers, fixValidator, repairGateway,
+                candidateFilesSupplier, baseBranch, maxRetries, seconds -> Thread.sleep(seconds * 1000L));
+    }
+
+    /**
+     * Creates a guarded executor with an explicit {@link Sleeper} for bounded retry delays
+     * and follow-up polling.
+     */
+    public GuardedActionExecutor(
+            GitHubActionsClient gitHubClient,
+            RunStateRepository repository,
+            Map<String, AllowlistedFixer> allowlistedFixers,
+            FixValidator fixValidator,
+            RepairGateway repairGateway,
+            Supplier<Map<String, String>> candidateFilesSupplier,
+            String baseBranch,
+            int maxRetries,
+            Sleeper sleeper) {
         if (gitHubClient == null || repository == null || allowlistedFixers == null
-                || fixValidator == null || repairGateway == null || candidateFilesSupplier == null) {
+                || fixValidator == null || repairGateway == null || candidateFilesSupplier == null
+                || sleeper == null) {
             throw new IllegalArgumentException("executor dependencies must not be null");
         }
         if (baseBranch == null || baseBranch.isBlank()) {
@@ -73,6 +93,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
         this.candidateFilesSupplier = candidateFilesSupplier;
         this.baseBranch = baseBranch.strip();
         this.maxRetries = maxRetries;
+        this.sleeper = sleeper;
     }
 
     @Override
@@ -82,54 +103,106 @@ public final class GuardedActionExecutor implements ActionExecutor {
         }
         RunKey runKey = new RunKey(event.repository(), event.runId());
         String actionKey = IncidentWorkerPool.actionKeyFor(event, decision);
+        boolean workerHoldsClaim = IncidentWorkerPool.holdsActiveClaim(runKey, actionKey);
 
-        if (!IncidentWorkerPool.holdsActiveClaim(runKey, actionKey) && !repository.claim(runKey, actionKey)) {
-            return recordEscalation(
+        if (!workerHoldsClaim && !repository.claim(runKey, actionKey)) {
+            return recordIfStandalone(
+                    workerHoldsClaim,
                     runKey,
                     decision.ruleName(),
                     "Duplicate action suppressed for key " + actionKey);
         }
 
         Action action = decision.action();
+        ActionOutcome outcome;
         if (action instanceof Action.Retry retry) {
-            return executeRetry(event, decision, runKey, retry);
+            outcome = executeRetry(event, decision, runKey, retry);
+        } else if (action instanceof Action.ProposeFix proposeFix) {
+            outcome = executeRepair(event, decision, runKey, proposeFix);
+        } else {
+            String summary = action instanceof Action.Suggest suggest ? suggest.message() : decision.reason();
+            outcome = new ActionOutcome(
+                    runKey,
+                    decision.ruleName(),
+                    new Action.Escalate(summary),
+                    RunStatus.ESCALATED,
+                    summary,
+                    Instant.now());
         }
-        if (action instanceof Action.ProposeFix proposeFix) {
-            return executeRepair(event, decision, runKey, proposeFix);
+        if (!workerHoldsClaim) {
+            repository.record(outcome);
         }
-        return recordEscalation(
-                runKey,
-                decision.ruleName(),
-                action instanceof Action.Suggest suggest ? suggest.message() : decision.reason());
+        return outcome;
     }
 
     /**
      * Observes the follow-up status of a retried or repaired run and updates {@link RunStateRepository}.
+     * Keeps {@code in_progress}/{@code queued} runs pending without escalating.
      *
      * @param runKey non-null run identifier
-     * @return recorded {@link ActionOutcome} reflecting follow-up verification
+     * @return {@link ActionOutcome} reflecting the observed or still-pending state
      */
     public ActionOutcome verifyFollowUp(RunKey runKey) {
+        return verifyFollowUp(runKey, 1, 0);
+    }
+
+    /**
+     * Polls up to {@code maxPolls} times for a follow-up run to finish, waiting
+     * {@code pollIntervalSeconds} between polls while the run remains in progress.
+     *
+     * @param runKey non-null run identifier
+     * @param maxPolls positive maximum poll attempts
+     * @param pollIntervalSeconds non-negative pause between polls
+     * @return {@link ActionOutcome} reflecting completion or remaining pending state
+     */
+    public ActionOutcome verifyFollowUp(RunKey runKey, int maxPolls, int pollIntervalSeconds) {
         if (runKey == null) {
             throw new IllegalArgumentException("runKey must not be null");
         }
+        if (maxPolls < 1 || pollIntervalSeconds < 0) {
+            throw new IllegalArgumentException("maxPolls must be >= 1 and pollIntervalSeconds >= 0");
+        }
         try {
-            String conclusion = gitHubClient.fetchRunConclusion(runKey.repository(), runKey.runId());
-            if ("success".equalsIgnoreCase(conclusion)) {
-                ActionOutcome resolved = new ActionOutcome(
-                        runKey,
-                        "FOLLOW_UP",
-                        new Action.Suggest("Follow-up run succeeded"),
-                        RunStatus.RESOLVED,
-                        "Follow-up run " + runKey.runId() + " completed with conclusion=success",
-                        Instant.now());
-                repository.record(resolved);
-                return resolved;
+            String conclusion = "in_progress";
+            for (int poll = 0; poll < maxPolls; poll++) {
+                conclusion = gitHubClient.fetchRunConclusion(runKey.repository(), runKey.runId());
+                if ("success".equalsIgnoreCase(conclusion)) {
+                    ActionOutcome resolved = new ActionOutcome(
+                            runKey,
+                            "FOLLOW_UP",
+                            new Action.Suggest("Follow-up run succeeded"),
+                            RunStatus.RESOLVED,
+                            "Follow-up run " + runKey.runId() + " completed with conclusion=success",
+                            Instant.now());
+                    repository.record(resolved);
+                    return resolved;
+                }
+                if (!isPendingConclusion(conclusion)) {
+                    return recordEscalation(
+                            runKey,
+                            "FOLLOW_UP",
+                            "Follow-up run " + runKey.runId() + " did not succeed (conclusion=" + conclusion + ")");
+                }
+                if (poll + 1 < maxPolls && pollIntervalSeconds > 0) {
+                    sleeper.sleepSeconds(pollIntervalSeconds);
+                }
             }
+            RunStatus currentStatus = repository.find(runKey)
+                    .map(state -> state.status())
+                    .orElse(RunStatus.RETRY_REQUESTED);
+            return new ActionOutcome(
+                    runKey,
+                    "FOLLOW_UP",
+                    new Action.Suggest("Follow-up run is still " + conclusion),
+                    currentStatus,
+                    "Follow-up run " + runKey.runId() + " is still pending (conclusion=" + conclusion + ")",
+                    Instant.now());
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
             return recordEscalation(
                     runKey,
                     "FOLLOW_UP",
-                    "Follow-up run " + runKey.runId() + " did not succeed (conclusion=" + conclusion + ")");
+                    "Follow-up verification interrupted");
         } catch (GitHubAdapterException ex) {
             return recordEscalation(
                     runKey,
@@ -138,26 +211,38 @@ public final class GuardedActionExecutor implements ActionExecutor {
         }
     }
 
+    private static boolean isPendingConclusion(String conclusion) {
+        return "in_progress".equalsIgnoreCase(conclusion)
+                || "queued".equalsIgnoreCase(conclusion)
+                || "waiting".equalsIgnoreCase(conclusion)
+                || "pending".equalsIgnoreCase(conclusion);
+    }
+
     private ActionOutcome executeRetry(FailureEvent event, Decision decision, RunKey runKey, Action.Retry retry) {
         if (event.attempts() >= maxRetries) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Retry cap reached (" + event.attempts() + "/" + maxRetries + "); escalating to developer");
         }
         try {
+            sleeper.sleepSeconds(retry.delaySeconds());
             gitHubClient.rerunFailedJobs(event.repository(), event.runId());
-            ActionOutcome outcome = new ActionOutcome(
+            return new ActionOutcome(
                     runKey,
                     decision.ruleName(),
                     retry,
                     RunStatus.RETRY_REQUESTED,
                     "Requested bounded retry (delay=" + retry.delaySeconds() + "s, attempt=" + (event.attempts() + 1) + ")",
                     Instant.now());
-            repository.record(outcome);
-            return outcome;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return escalationOutcome(
+                    runKey,
+                    decision.ruleName(),
+                    "Retry wait interrupted before requesting rerun");
         } catch (GitHubAdapterException ex) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "GitHub retry request failed: " + ex.getMessage());
@@ -167,7 +252,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
     private ActionOutcome executeRepair(FailureEvent event, Decision decision, RunKey runKey, Action.ProposeFix proposeFix) {
         AllowlistedFixer fixer = allowlistedFixers.get(proposeFix.fixerName());
         if (fixer == null) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Rejected non-allowlisted fixer: " + proposeFix.fixerName());
@@ -175,7 +260,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
 
         FixProposal proposal = fixer.prepareFix(event, candidateFilesSupplier.get());
         if (proposal.updatedFiles().isEmpty()) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Fixer " + fixer.name() + " produced no deterministic file updates; escalating");
@@ -183,7 +268,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
 
         FixValidator.ValidationResult validation = fixValidator.validate(proposal);
         if (!validation.passed()) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Repair validation failed for " + fixer.name() + ": " + validation.message());
@@ -202,32 +287,42 @@ public final class GuardedActionExecutor implements ActionExecutor {
                     title,
                     body,
                     proposal.updatedFiles());
-            ActionOutcome outcome = new ActionOutcome(
+            return new ActionOutcome(
                     runKey,
                     decision.ruleName(),
                     proposeFix,
                     RunStatus.REPAIR_PROPOSED,
                     "Opened validated repair PR on branch " + repairBranch + ": " + prUrl,
                     Instant.now());
-            repository.record(outcome);
-            return outcome;
         } catch (RuntimeException ex) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Failed to open repair PR: " + ex.getMessage());
         }
     }
 
+    private ActionOutcome recordIfStandalone(boolean workerHoldsClaim, RunKey runKey, String ruleName, String summary) {
+        ActionOutcome outcome = escalationOutcome(runKey, ruleName, summary);
+        if (!workerHoldsClaim) {
+            repository.record(outcome);
+        }
+        return outcome;
+    }
+
     private ActionOutcome recordEscalation(RunKey runKey, String ruleName, String summary) {
-        ActionOutcome outcome = new ActionOutcome(
+        ActionOutcome outcome = escalationOutcome(runKey, ruleName, summary);
+        repository.record(outcome);
+        return outcome;
+    }
+
+    private static ActionOutcome escalationOutcome(RunKey runKey, String ruleName, String summary) {
+        return new ActionOutcome(
                 runKey,
                 ruleName,
                 new Action.Escalate(summary),
                 RunStatus.ESCALATED,
                 summary,
                 Instant.now());
-        repository.record(outcome);
-        return outcome;
     }
 }
