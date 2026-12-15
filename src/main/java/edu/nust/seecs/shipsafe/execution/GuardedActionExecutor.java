@@ -13,6 +13,7 @@ import edu.nust.seecs.shipsafe.state.RunStatus;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
@@ -34,6 +35,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
     private final String baseBranch;
     private final int maxRetries;
     private final Sleeper sleeper;
+    private final Map<RunKey, Integer> expectedFollowUpAttempt = new ConcurrentHashMap<>();
 
     /**
      * Creates a guarded executor with all safety boundaries configured.
@@ -153,24 +155,37 @@ public final class GuardedActionExecutor implements ActionExecutor {
         }
         try {
             String conclusion = "in_progress";
+            int expectedAttempt = expectedFollowUpAttempt.getOrDefault(runKey, 1);
             for (int poll = 0; poll < maxPolls; poll++) {
-                conclusion = gitHubClient.fetchRunConclusion(runKey.repository(), runKey.runId());
-                if ("success".equalsIgnoreCase(conclusion)) {
-                    ActionOutcome resolved = new ActionOutcome(
-                            runKey,
-                            "FOLLOW_UP",
-                            new Action.Suggest("Follow-up run succeeded"),
-                            RunStatus.RESOLVED,
-                            "Follow-up run " + runKey.runId() + " completed with conclusion=success",
-                            Instant.now());
-                    repository.record(resolved);
-                    return resolved;
-                }
-                if (!isPendingConclusion(conclusion)) {
-                    return recordEscalation(
-                            runKey,
-                            "FOLLOW_UP",
-                            "Follow-up run " + runKey.runId() + " did not succeed (conclusion=" + conclusion + ")");
+                GitHubActionsClient.RunAttemptStatus snapshot =
+                        gitHubClient.fetchRunAttemptStatus(runKey.repository(), runKey.runId());
+                conclusion = snapshot.conclusion();
+                if (snapshot.runAttempt() >= expectedAttempt) {
+                    if ("success".equalsIgnoreCase(conclusion)) {
+                        expectedFollowUpAttempt.remove(runKey);
+                        ActionOutcome resolved = new ActionOutcome(
+                                runKey,
+                                "FOLLOW_UP",
+                                new Action.Suggest("Follow-up run succeeded"),
+                                RunStatus.RESOLVED,
+                                "Follow-up run " + runKey.runId()
+                                        + " attempt " + snapshot.runAttempt()
+                                        + " completed with conclusion=success",
+                                Instant.now());
+                        repository.record(resolved);
+                        return resolved;
+                    }
+                    if (!isPendingConclusion(conclusion)) {
+                        expectedFollowUpAttempt.remove(runKey);
+                        return recordEscalation(
+                                runKey,
+                                "FOLLOW_UP",
+                                "Follow-up run " + runKey.runId()
+                                        + " attempt " + snapshot.runAttempt()
+                                        + " did not succeed (conclusion=" + conclusion + ")");
+                    }
+                } else {
+                    conclusion = "awaiting_attempt_" + expectedAttempt;
                 }
                 if (poll + 1 < maxPolls && pollIntervalSeconds > 0) {
                     sleeper.sleepSeconds(pollIntervalSeconds);
@@ -217,6 +232,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
         try {
             sleeper.sleepSeconds(retry.delaySeconds());
             gitHubClient.rerunFailedJobs(event.repository(), event.runId());
+            expectedFollowUpAttempt.put(runKey, event.attempts() + 2);
             ActionOutcome outcome = new ActionOutcome(
                     runKey,
                     decision.ruleName(),

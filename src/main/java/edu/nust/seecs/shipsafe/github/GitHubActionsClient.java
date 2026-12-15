@@ -9,6 +9,16 @@ import java.util.List;
 public interface GitHubActionsClient {
 
     /**
+     * Snapshot of a workflow run's attempt number, status, and conclusion.
+     *
+     * @param runAttempt 1-based GitHub Actions run attempt number
+     * @param status workflow run status (e.g., {@code completed}, {@code in_progress})
+     * @param conclusion run conclusion (e.g., {@code success}, {@code failure}, {@code in_progress})
+     */
+    record RunAttemptStatus(int runAttempt, String status, String conclusion) {
+    }
+
+    /**
      * Lists jobs for a workflow run.
      *
      * @param repository repository in {@code owner/name} form
@@ -46,4 +56,17 @@ public interface GitHubActionsClient {
      * @throws GitHubAdapterException if the API returns an error or transport fails
      */
     String fetchRunConclusion(String repository, String originalRunId);
+
+    /**
+     * Fetches the current attempt number, status, and conclusion for a workflow run.
+     *
+     * @param repository repository in {@code owner/name} form
+     * @param runId workflow run identifier
+     * @return {@link RunAttemptStatus} snapshot
+     * @throws GitHubAdapterException if the API returns an error or transport fails
+     */
+    default RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
+        String conclusion = fetchRunConclusion(repository, runId);
+        return new RunAttemptStatus(1, "completed", conclusion);
+    }
 }

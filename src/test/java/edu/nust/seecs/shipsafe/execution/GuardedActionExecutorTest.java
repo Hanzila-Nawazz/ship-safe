@@ -46,6 +46,11 @@ class GuardedActionExecutorTest {
             public String fetchRunConclusion(String repository, String originalRunId) {
                 return "success";
             }
+
+            @Override
+            public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
+                return new RunAttemptStatus(2, "completed", "success");
+            }
         };
 
         RunStateRepository repo = new RunStateRepository();
@@ -158,6 +163,11 @@ class GuardedActionExecutorTest {
             public String fetchRunConclusion(String repository, String originalRunId) {
                 return "success";
             }
+
+            @Override
+            public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
+                return new RunAttemptStatus(2, "completed", "success");
+            }
         };
 
         RunStateRepository repo = new RunStateRepository();
@@ -262,6 +272,12 @@ class GuardedActionExecutorTest {
             public String fetchRunConclusion(String repository, String originalRunId) {
                 return polls.incrementAndGet() < 3 ? "in_progress" : "success";
             }
+
+            @Override
+            public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
+                String c = fetchRunConclusion(repository, runId);
+                return new RunAttemptStatus(2, "in_progress".equals(c) ? "in_progress" : "completed", c);
+            }
         };
 
         RunStateRepository repo = new RunStateRepository();
@@ -313,5 +329,66 @@ class GuardedActionExecutorTest {
         FixValidator.ValidationResult bad = validator.validate(brokenProposal);
         assertFalse(bad.passed());
         assertTrue(bad.message().contains("javac failed"));
+    }
+
+    @Test
+    void waitsForExpectedNewAttemptWhenOldAttemptStillReportsFailure() {
+        AtomicInteger polls = new AtomicInteger(0);
+        GitHubActionsClient client = new GitHubActionsClient() {
+            @Override
+            public List<WorkflowJob> listRunJobs(String repository, String runId) {
+                return List.of();
+            }
+
+            @Override
+            public String fetchJobLog(String repository, String jobId) {
+                return "";
+            }
+
+            @Override
+            public void rerunFailedJobs(String repository, String runId) {
+            }
+
+            @Override
+            public String fetchRunConclusion(String repository, String originalRunId) {
+                return fetchRunAttemptStatus(repository, originalRunId).conclusion();
+            }
+
+            @Override
+            public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
+                int call = polls.incrementAndGet();
+                if (call == 1) {
+                    return new RunAttemptStatus(1, "completed", "failure");
+                }
+                if (call == 2) {
+                    return new RunAttemptStatus(2, "in_progress", "in_progress");
+                }
+                return new RunAttemptStatus(2, "completed", "success");
+            }
+        };
+
+        RunStateRepository repo = new RunStateRepository();
+        GuardedActionExecutor executor = new GuardedActionExecutor(
+                client,
+                repo,
+                Map.of(),
+                proposal -> new FixValidator.ValidationResult(true, "ok"),
+                (r, base, branch, title, body, files) -> "unused",
+                Map::of,
+                "main",
+                2,
+                seconds -> { });
+
+        FailureEvent event = new FailureEvent("owner/repo", "run-89", "build", "network_timeout", "build", 0, false, "timeout");
+        executor.execute(event, new Decision("NETWORK_TIMEOUT", new Action.Retry(30), "retry"));
+
+        RunKey runKey = new RunKey("owner/repo", "run-89");
+        ActionOutcome oldAttemptStillReported = executor.verifyFollowUp(runKey);
+        assertEquals(RunStatus.RETRY_REQUESTED, oldAttemptStillReported.status());
+        assertEquals(RunStatus.RETRY_REQUESTED, repo.find(runKey).orElseThrow().status());
+
+        ActionOutcome resolved = executor.verifyFollowUp(runKey, 3, 1);
+        assertEquals(RunStatus.RESOLVED, resolved.status());
+        assertEquals(RunStatus.RESOLVED, repo.find(runKey).orElseThrow().status());
     }
 }
