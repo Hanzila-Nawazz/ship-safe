@@ -101,7 +101,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B7. Trace the root cause recursively
 
-**Status:** Implemented and tested locally on a branch based on B6. Nine B7 tests pass, and the clean build passes 30 tests with assertions enabled. See the [B7 design and tests](architecture/B7_ROOT_CAUSE_PLAN.md). Milestone review is pending.
+**Status:** Implemented and tested on `feature/policy-root-cause`, with a draft PR based on B6. The B7 clean build passed 30 tests with assertions enabled. See the [B7 design and tests](architecture/B7_ROOT_CAUSE_PLAN.md).
 
 - [ ] Model workflow jobs, their outcomes, and their dependencies. Recursively trace upstream failures and explain the candidate paths.
 - [ ] Define stopping conditions and track visited jobs so that missing data, repeated prerequisites, cycles, and excessive depth are handled safely.
@@ -134,9 +134,11 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### C3. Add AI-assisted recommendations for complex cases
 
+**Status:** Implemented and verified with the installed Ollama model on `feature/policy-ai-advice`. The Maven suite passed 40 tests with assertions enabled, including the local model smoke test. The hosted OpenAI check was skipped. The branch still needs a commit and peer review. See the [C3 evidence](architecture/C3_INCIDENT_ADVICE.md#local-model-evidence).
+
 - [ ] Use a narrowly scoped model adapter to draft a possible cause and developer-facing fix suggestion from sanitized evidence; keep the DSL decision and safety boundary authoritative.
 - [ ] Record uncertainty and evidence; never let a model response directly execute a repository change.
-- [ ] Test the adapter with a fake response and demo the configured real provider if credentials are available.
+- [ ] Test the adapter with a fake response and demonstrate it with the configured local model.
 - **Review gate:** A complex failure receives a useful, evidence-linked recommendation, while an unsafe suggestion cannot become an automatic action.
 
 ## Part D — Evidence, teamwork, and final delivery
@@ -166,4 +168,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current policy review order: B4, B5, B6, then B7.** Assignment 2, B1, and B2 are complete. B4 has an open PR, B5 and B6 are draft PRs, and B7 is tested locally and awaits milestone review. Aryan's telemetry and run-state work proceed separately.
+**Current policy review order: B4, B5, B6, B7, then C3.** Assignment 2, B1, and B2 are complete. B4 has an open PR, and B5, B6, and B7 are draft PRs. C3 has passed its local model check and is ready to commit for review. The next live integration checkpoint is C1 reading a failed GitHub Actions job and displaying its decision. Aryan owns C1, telemetry, run state, concurrency, and controlled actions. Both teammates still own the final integration and delivery checks.

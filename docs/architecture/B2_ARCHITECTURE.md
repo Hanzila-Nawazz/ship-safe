@@ -24,10 +24,11 @@ flowchart LR
     OUT --> VERIFY[Observe the follow-up run]
     VERIFY --> STATE
     EV --> AI[AI suggestion adapter for complex cases]
+    DEC --> AI
     AI --> ADVICE[Developer-facing advice only]
 ```
 
-The executor accepts actions from the rule engine, not from AI text. The run-state repository prevents two workers from retrying or repairing the same run twice. C1/C2/C3 will implement these adapters and effects; B8 will implement concurrent workers.
+The executor receives actions from the rule engine. The run-state repository prevents two workers from retrying or repairing the same run twice. C1 and C2 cover the live adapters and actions. B8 covers concurrent workers. The [C3 advice component](C3_INCIDENT_ADVICE.md) uses the sanitized event and its escalation decision to produce developer guidance.
 
 ## Component view
 

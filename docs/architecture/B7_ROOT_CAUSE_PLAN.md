@@ -1,6 +1,6 @@
 # B7 workflow failure tracing
 
-B7 is implemented and tested locally for milestone review. It helps a developer find the job to investigate when a failure or skip is reported downstream. B6 applies the policy once the relevant failure has been identified.
+B7 is pushed in a draft PR based on B6. It helps a developer find the job to investigate when a failure or skip is reported downstream. B6 applies the policy once the relevant failure has been identified.
 
 ## Example
 
