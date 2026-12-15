@@ -4,16 +4,16 @@
 
 The repository now has a conventional Java/Maven build. It compiles for Java 17, includes the ANTLR runtime for the later parser, and uses JUnit for tests. Maven copies the ten Assignment 2 rules into the built application's `policies/` resources. The current command-line entry point only reports that those rules are available; it does not monitor deployments yet.
 
-The `edu/nust/seecs/shipsafe` folders under `src/main/java` and `src/test/java` are **one Java package** named `edu.nust.seecs.shipsafe`. Java maps each dot in the package name to a folder. They are not separate modules or projects. Future classes can use subpackages such as `policy` and `telemetry` after the shared B2 design.
+The `edu/nust/seecs/shipsafe` folders under `src/main/java` and `src/test/java` map the base Java package `edu.nust.seecs.shipsafe`. Java maps each dot in a package name to a folder; `policy` and future `telemetry` folders are subpackages, not separate projects.
 
 ## Requirements and commands
 
 - Install JDK 17 or newer. Check with `java -version`.
 - From the repository root, run `.\mvnw.cmd clean test` in Windows PowerShell, or `sh ./mvnw clean test` on macOS/Linux.
 - On the first run, the checked-in Maven Wrapper downloads Maven 3.9.15 if it is not cached. Maven then downloads the configured dependencies. Internet access is needed for those first downloads.
-- A successful build ends with `BUILD SUCCESS`. B1 alone has one test; the B2 architecture branch has four tests, all passing.
+- A successful build ends with `BUILD SUCCESS`. The B7 clean build passed 30 tests with assertions enabled. See the [B7 verification command](architecture/B7_ROOT_CAUSE_PLAN.md#verification).
 - Run the bootstrap CLI with `java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe`. It should print `ShipSafe bootstrap ready: 10 policy rules available.`
-- The original Assignment 2 checker remains in `src/assignment2/`. From that folder, run `java rulesVerifier.java`; it should finish with `PASS: 10 valid rules; 15 matching examples.`
+- The original policy checker remains available in `src/policy/`. From that folder, run `java PolicyExamplesVerifier.java`; it should finish with `PASS: 10 valid rules; 15 matching examples.`
 
 The wrapper scripts are based on Apache Maven Wrapper 3.3.4's `only-script` distribution. The Windows script includes a small null-target check so it works when the Maven home folder is an ordinary directory. Maven `target/` output, local cache folders, IDE files, and `.env` secrets are ignored by Git.
 
@@ -25,10 +25,12 @@ The wrapper scripts are based on Apache Maven Wrapper 3.3.4's `only-script` dist
 | `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties` | Same Maven version and build command for both teammates. |
 | `src/main/java/edu/nust/seecs/shipsafe/` | Application source. It currently contains a minimal CLI entry point. |
 | `src/test/java/edu/nust/seecs/shipsafe/` | JUnit tests. The first test checks that the submitted rule file is packaged. |
-| `src/assignment2/` | Original ten rules, examples, and checker. These remain the baseline for later ANTLR work. |
+| `src/policy/` | The ten deployment rules, examples, and standalone checker; these remain the policy baseline. |
 | `docs/` | Course handouts, decisions, build instructions, team ownership, and milestone status. |
 
-ANTLR's **runtime dependency** is present. The ANTLR code-generation plugin and `.g4` grammar belong to B5, when the parser is implemented. This keeps the B1 build small and verifiable.
+ANTLR's **runtime dependency** was added in B1. B5 adds the pinned ANTLR code-generation plugin and `.g4` grammar; Maven now generates parser sources under ignored `target/` during a build. The B1 build remained small until parsing was implemented.
+
+The B5 grammar lives under `src/main/antlr4/edu/nust/seecs/shipsafe/policy/antlr/`, matching the package of its generated Java files under `target/generated-sources/antlr4/`. If VS Code keeps stale red Java diagnostics after a successful `clean test`, open the repository root containing `pom.xml` and run **Java: Import Java projects in workspace**. If the old diagnostics remain, run **Java: Clean Java Language Server Workspace** and let it reload. Use the Java extension's standard mode so Maven dependencies and generated sources are resolved. Generated files in `target/` should not be edited directly.
 
 ## What was verified here
 
@@ -48,4 +50,4 @@ Reference documentation: [Apache Maven Wrapper](https://maven.apache.org/tools/w
 
 ## B1 review gate
 
-**Satisfied.** Both teammates ran the documented build, Aryan verified a fresh clone and reviewed PR #1, and Hanzila merged it. B2's shared event and decision contracts are on a separate branch for Aryan's review before parallel feature work.
+**Satisfied.** Both teammates ran the documented build, Aryan verified a fresh clone and reviewed PR #1, and Hanzila merged it. B2's shared event and decision contracts later merged through PR #2, enabling parallel feature work.
