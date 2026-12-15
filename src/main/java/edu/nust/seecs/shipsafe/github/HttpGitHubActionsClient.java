@@ -102,6 +102,11 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
 
     @Override
     public String fetchRunConclusion(String repository, String runId) {
+        return fetchRunAttemptStatus(repository, runId).conclusion();
+    }
+
+    @Override
+    public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
         validateRepoAndId(repository, runId, "runId");
         String url = apiBase + "/repos/" + repository.strip() + "/actions/runs/" + runId.strip();
         HttpResponse<String> response = sendGet(url);
@@ -112,11 +117,13 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
         }
         try {
             JsonNode root = JSON.readTree(response.body());
+            int runAttempt = Math.max(1, root.path("run_attempt").asInt(1));
+            String status = root.path("status").asText("completed");
             JsonNode conclusionNode = root.get("conclusion");
-            if (conclusionNode == null || conclusionNode.isNull()) {
-                return "in_progress";
-            }
-            return conclusionNode.asText("unknown");
+            String conclusion = (conclusionNode == null || conclusionNode.isNull())
+                    ? "in_progress"
+                    : conclusionNode.asText("unknown");
+            return new RunAttemptStatus(runAttempt, status, conclusion);
         } catch (JsonProcessingException ex) {
             throw new GitHubAdapterException(-1, "Invalid JSON from GitHub run API: " + ex.getOriginalMessage(), ex);
         }

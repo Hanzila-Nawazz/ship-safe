@@ -1,0 +1,16 @@
+Run cat > DemoTest.java <<'JAVA'
+  cat > DemoTest.java <<'JAVA'
+  class DemoTest {
+      public static void main(String[] args) {
+          int result = 2 + 2;
+          if (result != 5) {
+              throw new AssertionError("Expected 5 but was " + result);
+          }
+      }
+  }
+  JAVA
+  java DemoTest.java
+  shell: /usr/bin/bash -e {0}
+Exception in thread "main" java.lang.AssertionError: Expected 5 but was 4
+	at DemoTest.main(DemoTest.java:5)
+Error: Process completed with exit code 1.

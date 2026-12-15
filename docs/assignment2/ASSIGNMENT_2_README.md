@@ -2,13 +2,13 @@
 
 ## Assignment 2 result
 
-Assignment 2 was completed and submitted. The handout asked us to **code at least ten rules in the selected project's little language**. Our code is the ten `rule ... when ... then ...;` statements in `src/assignment2/deployment_rules.dsl`. A little language is code tailored to one problem: here, deciding how an agent responds to a failed build or deployment.
+Assignment 2 was completed and submitted. The handout asked us to **code at least ten rules in the selected project's little language**. Our code is the ten `rule ... when ... then ...;` statements now kept in `src/policy/deployment_rules.dsl`. A little language is code tailored to one problem: here, deciding how an agent responds to a failed build or deployment.
 
 The repository retains three parts for reuse in the semester project:
 
-1. **`src/assignment2/deployment_rules.dsl`:** ten named rules.
-2. **`src/assignment2/assignment2_examples.tsv`:** one example for every rule and five safety/boundary examples.
-3. **`src/assignment2/rulesVerifier.java`:** a small Java checker for syntax and expected decisions.
+1. **`src/policy/deployment_rules.dsl`:** ten named rules.
+2. **`src/policy/policy_examples.tsv`:** one example for every rule and five safety/boundary examples.
+3. **`src/policy/PolicyExamplesVerifier.java`:** a small Java checker for syntax and expected decisions.
 
 The Word report and upload ZIP were removed from this local directory after submission.
 
@@ -52,10 +52,10 @@ Conditions use `==` and, for `attempts`, `<`; combine them with `and`. Available
 
 ## Run the examples
 
-With Java 17 or newer installed, open a terminal in `src/assignment2/` and run:
+With Java 17 or newer installed, open a terminal in `src/policy/` and run:
 
 ```text
-java rulesVerifier.java
+java PolicyExamplesVerifier.java
 ```
 
 Expected final line:
@@ -64,8 +64,8 @@ Expected final line:
 PASS: 10 valid rules; 15 matching examples.
 ```
 
-The checker reads `deployment_rules.dsl` and `assignment2_examples.tsv` from its working directory. It rejects malformed rules, duplicate rule names, unsupported conditions/actions, and retry rules without attempt limits. The examples cover all ten rules, an unknown failure, exhausted retries, and an unapproved flaky-test retry.
+The checker reads `deployment_rules.dsl` and `policy_examples.tsv` from its working directory. It rejects malformed rules, duplicate rule names, unsupported conditions/actions, and retry rules without attempt limits. The examples cover all ten rules, an unknown failure, exhausted retries, and an unapproved flaky-test retry.
 
 ## Current boundary
 
-This Assignment 2 package defines and checks policy decisions. The full semester project will add ANTLR parsing, AST execution, real log ingestion, concurrency, repair PR creation, tests, and agent documentation in later milestones.
+This Assignment 2 package defines the policy baseline. The B5 parser and B6 evaluator use the same rule file and pass the fifteen baseline examples on the B6 branch. The [project checklist](../PROJECT_CHECKLIST.md) tracks live log ingestion, concurrency, and repair PR creation.

@@ -2,7 +2,7 @@
 
 ## Purpose and review status
 
-This is the handoff design for ShipSafe. B1 supplies a repeatable Java build and was verified by Aryan from a fresh clone before PR #1 merged. B2 gives Hanzila's policy work and Aryan's telemetry/operations work a common language. Hanzila reviewed the draft on 2026-12-11; **Aryan's B2 contract review is still pending**.
+This is the handoff design for ShipSafe. B1 supplies a repeatable Java build and was verified by Aryan from a fresh clone before PR #1 merged. B2 gives Hanzila's policy work and Aryan's telemetry/operations work a common language. B2 merged through PR #2 at `d03052d` on 2026-12-12; its shared-contract review gate is complete.
 
 The first real input is a failed GitHub Actions job. Saved fixtures provide a repeatable offline demo. One input becomes one normalized `FailureEvent`; the DSL engine returns one `Decision`. Only the action executor may perform an external action. AI-assisted diagnosis may add developer advice for complex failures, but it may not replace the DSL decision or trigger a retry or repair.
 
@@ -24,10 +24,11 @@ flowchart LR
     OUT --> VERIFY[Observe the follow-up run]
     VERIFY --> STATE
     EV --> AI[AI suggestion adapter for complex cases]
+    DEC --> AI
     AI --> ADVICE[Developer-facing advice only]
 ```
 
-The executor accepts actions from the rule engine, not from AI text. The run-state repository prevents two workers from retrying or repairing the same run twice. C1/C2/C3 will implement these adapters and effects; B8 will implement concurrent workers.
+The executor receives actions from the rule engine. The run-state repository prevents two workers from retrying or repairing the same run twice. C1 and C2 cover the live adapters and actions. B8 covers concurrent workers. The [C3 advice component](C3_INCIDENT_ADVICE.md) uses the sanitized event and its escalation decision to produce developer guidance.
 
 ## Component view
 
@@ -68,7 +69,7 @@ classDiagram
       +record(outcome) void
     }
     class WorkflowGraph {
-      +findRootCause(jobId) JobId
+      +findRootCause(jobId) Diagnosis
     }
     FailureSource --> FailureEvent
     DslParser --> RuleEngine
@@ -80,7 +81,7 @@ classDiagram
     FailureSource --> WorkflowGraph
 ```
 
-`DslParser`, `ActionExecutor`, `RunStateRepository`, and `WorkflowGraph` are design boundaries, **not implemented classes yet**. Their names and method shapes may be refined when their milestone starts. The implemented Java contracts are in `src/main/java/edu/nust/seecs/shipsafe/core/`.
+The class diagram shows the B2 design with the B7 diagnosis return type. The B5 branch implements `DslParser`, and the B6 branch implements `RuleEngine` as `DslRuleEngine`. `ActionExecutor` and `RunStateRepository` remain later milestones. The [B7 implementation](B7_ROOT_CAUSE_PLAN.md) returns a diagnosis with candidates, dependency paths, and uncertainty. The B2 Java contracts are in `src/main/java/edu/nust/seecs/shipsafe/core/`.
 
 ## Implemented B2 contracts
 
@@ -91,7 +92,7 @@ classDiagram
 | `RuleEngine.evaluate(event)` | Hanzila implements; Aryan can call it without parsing DSL text. | Select highest matching priority, then file order. Returns `DEFAULT` escalation when no rule matches. No network, retry, or PR side effects. |
 | `Decision` and `Action` | Engine produces; executor consumes. | A decision names the matched rule and reason. Typed actions are `Retry`, `ProposeFix`, `Suggest`, and `Escalate`, matching Assignment 2. Constructing one does not execute it. |
 
-Public Java APIs have Javadoc parameters, return/exception behavior where applicable, and explicit preconditions/postconditions. Constructors reject basic invalid values. The real policy engine, full telemetry validation, concurrency, and external actions are later milestones.
+Public Java APIs have Javadoc parameters, return/exception behavior where applicable, and explicit preconditions/postconditions. Constructors reject basic invalid values. For the current policy engine and integration status, see the [project checklist](../PROJECT_CHECKLIST.md).
 
 ## Decisions to keep the two work lanes independent
 
@@ -118,4 +119,4 @@ Public Java APIs have Javadoc parameters, return/exception behavior where applic
 
 ## Review gate
 
-Hanzila checks that the four DSL fields, four actions, and diagrams match the submitted rules. Aryan checks that a GitHub adapter can produce this event and an executor can consume this decision without needing policy internals. Both run `./mvnw` or `mvnw.cmd` `clean test` and review the fake-flow test. After their review, B2 can be approved and its contracts used for parallel implementation.
+The B2 review gate closed when PR #2 merged. The diagrams, four DSL fields, four actions, fake-flow test, and shared handoff contracts are the agreed baseline for parallel implementation. Changes to these shared contracts still need review by both teammates.
