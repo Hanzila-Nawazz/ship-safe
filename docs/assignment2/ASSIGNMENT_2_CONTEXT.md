@@ -12,7 +12,7 @@ This file records the decisions behind Assignment 2 so a teammate or another age
 - **2026-12-10 project state:** The B1 Java/Maven build and first JUnit test pass. Hanzila committed and pushed `feature/project-bootstrap` and confirmed the build in his own terminal. Aryan's fresh-clone run, reviewed PR, and Hanzila's B1 approval remain.
 - **Assignment requirement:** At least ten coded rules in the project's little language. The handout did not explicitly require a formal report, parser, live GitHub connection, or a particular file extension.
 - **2026-12-12 project update:** Aryan verified the B1 build, CLI, and Assignment 2 checker from a fresh Windows/JDK 17 clone, approved PR #1, and Hanzila merged it into `main`.
-- **Current focus:** B2 shared contracts and diagrams are pushed on a separate branch for Aryan's review; see `docs/architecture/B2_ARCHITECTURE.md`.
+- **Current focus:** B2 shared contracts merged through PR #2 at `d03052d`. Hanzila's B4 rule collection is implemented on `feature/policy-rule-adt` and awaits review; Aryan is starting B3 telemetry. See `docs/PROJECT_CHECKLIST.md` for the current gate.
 - **B1 reuse:** The original `src/assignment2/deployment_rules.dsl` has not been changed. Maven packages it as `policies/deployment_rules.dsl` so the new Java app and its first test can load the same submitted rule set. The old checker and fifteen examples still run independently.
 - **Sources:** `docs/course/Assignment # 2 (3) (1).pdf` and `docs/course/Semester Project CEP (2).docx`.
 
@@ -86,4 +86,4 @@ Every row is expressed in `src/assignment2/deployment_rules.dsl`. The fifteen ex
 
 ## Review and next action
 
-**Next project step:** Open a B2 PR into `main`, have Aryan run the four tests and review the shared event/decision contracts, then merge B2 after both teammates agree. The two implementation lanes proceed in parallel after that handoff.
+**Next project step:** Review Hanzila's B4 rule collection and assertion-enabled tests, then commit and open its policy PR for Aryan's review. Aryan continues B3 telemetry and later his B4 run-state repository. The submitted ten rules and fifteen examples remain unchanged for B5/B6 acceptance.

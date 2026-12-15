@@ -4,14 +4,14 @@
 
 The repository now has a conventional Java/Maven build. It compiles for Java 17, includes the ANTLR runtime for the later parser, and uses JUnit for tests. Maven copies the ten Assignment 2 rules into the built application's `policies/` resources. The current command-line entry point only reports that those rules are available; it does not monitor deployments yet.
 
-The `edu/nust/seecs/shipsafe` folders under `src/main/java` and `src/test/java` are **one Java package** named `edu.nust.seecs.shipsafe`. Java maps each dot in the package name to a folder. They are not separate modules or projects. Future classes can use subpackages such as `policy` and `telemetry` after the shared B2 design.
+The `edu/nust/seecs/shipsafe` folders under `src/main/java` and `src/test/java` map the base Java package `edu.nust.seecs.shipsafe`. Java maps each dot in a package name to a folder; `policy` and future `telemetry` folders are subpackages, not separate projects.
 
 ## Requirements and commands
 
 - Install JDK 17 or newer. Check with `java -version`.
 - From the repository root, run `.\mvnw.cmd clean test` in Windows PowerShell, or `sh ./mvnw clean test` on macOS/Linux.
 - On the first run, the checked-in Maven Wrapper downloads Maven 3.9.15 if it is not cached. Maven then downloads the configured dependencies. Internet access is needed for those first downloads.
-- A successful build ends with `BUILD SUCCESS`. B1 alone has one test; the B2 architecture branch has four tests, all passing.
+- A successful build ends with `BUILD SUCCESS`. B1 alone had one test; merged B2 has four. The B4 policy branch has nine passing tests with assertions enabled.
 - Run the bootstrap CLI with `java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe`. It should print `ShipSafe bootstrap ready: 10 policy rules available.`
 - The original Assignment 2 checker remains in `src/assignment2/`. From that folder, run `java rulesVerifier.java`; it should finish with `PASS: 10 valid rules; 15 matching examples.`
 
@@ -48,4 +48,4 @@ Reference documentation: [Apache Maven Wrapper](https://maven.apache.org/tools/w
 
 ## B1 review gate
 
-**Satisfied.** Both teammates ran the documented build, Aryan verified a fresh clone and reviewed PR #1, and Hanzila merged it. B2's shared event and decision contracts are on a separate branch for Aryan's review before parallel feature work.
+**Satisfied.** Both teammates ran the documented build, Aryan verified a fresh clone and reviewed PR #1, and Hanzila merged it. B2's shared event and decision contracts later merged through PR #2, enabling parallel feature work.
