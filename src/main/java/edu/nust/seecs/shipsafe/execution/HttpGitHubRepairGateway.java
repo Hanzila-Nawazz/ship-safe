@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * {@link RepairGateway} backed by the GitHub REST API. Creates a dedicated
@@ -78,6 +79,35 @@ public final class HttpGitHubRepairGateway implements RepairGateway {
         }
 
         return createPullRequest(repository, baseBranch, repairBranch, title, body);
+    }
+
+    @Override
+    public Optional<String> findMergedCommit(String repository, String pullRequest) {
+        String number = pullRequest.substring(pullRequest.lastIndexOf('/') + 1);
+        if (!number.matches("[1-9][0-9]*")) {
+            throw new GitHubAdapterException(-1, "Repair pull request number is missing");
+        }
+        HttpResponse<String> response = sendJson("GET",
+                apiBase + "/repos/" + repository + "/pulls/" + number, null);
+        if (response.statusCode() != 200) {
+            throw new GitHubAdapterException(response.statusCode(), "Failed to read repair pull request " + number);
+        }
+        try {
+            JsonNode pull = JSON.readTree(response.body());
+            if (pull.path("merged").asBoolean(false)) {
+                String commit = pull.path("merge_commit_sha").asText("");
+                if (commit.isBlank()) {
+                    throw new GitHubAdapterException(-1, "Merged repair pull request is missing its commit SHA");
+                }
+                return Optional.of(commit);
+            }
+            if ("closed".equals(pull.path("state").asText())) {
+                throw new GitHubAdapterException(-1, "Repair pull request " + number + " was closed without merging");
+            }
+            return Optional.empty();
+        } catch (IOException ex) {
+            throw new GitHubAdapterException(-1, "Failed to parse repair pull request " + number, ex);
+        }
     }
 
     private String fetchBranchSha(String repository, String branch) {

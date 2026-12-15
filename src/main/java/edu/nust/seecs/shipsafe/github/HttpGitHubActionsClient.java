@@ -6,12 +6,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * JDK {@link HttpClient}-based implementation of {@link GitHubActionsClient}
@@ -107,23 +110,53 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
 
     @Override
     public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
+        JsonNode root = fetchRun(repository, runId);
+        int runAttempt = Math.max(1, root.path("run_attempt").asInt(1));
+        String status = root.path("status").asText("completed");
+        String conclusion = root.path("conclusion").asText("in_progress");
+        return new RunAttemptStatus(runAttempt, status, conclusion);
+    }
+
+    @Override
+    public Optional<String> findRepairRun(String repository, String originalRunId, String baseBranch,
+            String mergeCommit) {
+        String workflowId = fetchRun(repository, originalRunId).path("workflow_id").asText("");
+        if (!workflowId.matches("[1-9][0-9]*")) {
+            throw new GitHubAdapterException(-1, "Original run is missing its workflow ID");
+        }
+        String url = apiBase + "/repos/" + repository.strip() + "/actions/workflows/" + workflowId
+                + "/runs?event=push&branch=" + URLEncoder.encode(baseBranch, StandardCharsets.UTF_8)
+                + "&head_sha=" + URLEncoder.encode(mergeCommit, StandardCharsets.UTF_8);
+        JsonNode root = readRunResponse(sendGet(url), "repair workflow for commit " + mergeCommit);
+        for (JsonNode run : root.path("workflow_runs")) {
+            String id = run.path("id").asText("");
+            if (id.matches("[1-9][0-9]*") && !id.equals(originalRunId)
+                    && baseBranch.equals(run.path("head_branch").asText())
+                    && mergeCommit.equals(run.path("head_sha").asText())
+                    && "push".equals(run.path("event").asText())) {
+                return Optional.of(id);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private JsonNode fetchRun(String repository, String runId) {
         validateRepoAndId(repository, runId, "runId");
         String url = apiBase + "/repos/" + repository.strip() + "/actions/runs/" + runId.strip();
-        HttpResponse<String> response = sendGet(url);
-        if (response.statusCode() >= 400) {
-            throw new GitHubAdapterException(
-                    response.statusCode(),
-                    "GitHub run API returned HTTP " + response.statusCode() + " for run " + runId);
+        return readRunResponse(sendGet(url), "run " + runId);
+    }
+
+    private static JsonNode readRunResponse(HttpResponse<String> response, String description) {
+        if (response.statusCode() != 200) {
+            throw new GitHubAdapterException(response.statusCode(),
+                    "GitHub run API returned HTTP " + response.statusCode() + " for " + description);
         }
         try {
-            JsonNode root = JSON.readTree(response.body());
-            int runAttempt = Math.max(1, root.path("run_attempt").asInt(1));
-            String status = root.path("status").asText("completed");
-            JsonNode conclusionNode = root.get("conclusion");
-            String conclusion = (conclusionNode == null || conclusionNode.isNull())
-                    ? "in_progress"
-                    : conclusionNode.asText("unknown");
-            return new RunAttemptStatus(runAttempt, status, conclusion);
+            JsonNode body = JSON.readTree(response.body());
+            if (body == null || !body.isObject()) {
+                throw new GitHubAdapterException(-1, "Invalid GitHub run response for " + description);
+            }
+            return body;
         } catch (JsonProcessingException ex) {
             throw new GitHubAdapterException(-1, "Invalid JSON from GitHub run API: " + ex.getOriginalMessage(), ex);
         }

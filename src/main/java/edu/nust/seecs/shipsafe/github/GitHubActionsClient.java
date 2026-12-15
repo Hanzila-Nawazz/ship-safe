@@ -1,6 +1,7 @@
 package edu.nust.seecs.shipsafe.github;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Abstraction over the GitHub Actions REST API for reading workflow jobs,
@@ -48,7 +49,7 @@ public interface GitHubActionsClient {
     void rerunFailedJobs(String repository, String runId);
 
     /**
-     * Fetches the latest workflow run ID on a branch or repository to observe follow-up outcomes.
+     * Fetches the conclusion of the specified workflow run.
      *
      * @param repository repository in {@code owner/name} form
      * @param originalRunId prior run identifier
@@ -68,5 +69,19 @@ public interface GitHubActionsClient {
     default RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
         String conclusion = fetchRunConclusion(repository, runId);
         return new RunAttemptStatus(1, "completed", conclusion);
+    }
+
+    /**
+     * Finds the original workflow's push run for a repair merged into the base branch.
+     *
+     * @param repository repository that owns both runs
+     * @param originalRunId run whose workflow should execute again after the repair
+     * @param baseBranch target branch of the repair PR
+     * @param mergeCommit SHA that reached the base branch
+     * @return the matching workflow run ID, or empty while it has not appeared
+     */
+    default Optional<String> findRepairRun(String repository, String originalRunId, String baseBranch,
+            String mergeCommit) {
+        return Optional.empty();
     }
 }

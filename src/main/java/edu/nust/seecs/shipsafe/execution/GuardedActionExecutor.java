@@ -13,6 +13,7 @@ import edu.nust.seecs.shipsafe.state.RunStatus;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
@@ -36,6 +37,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
     private final int maxRetries;
     private final Sleeper sleeper;
     private final Map<RunKey, Integer> expectedFollowUpAttempt = new ConcurrentHashMap<>();
+    private final Map<RunKey, String> repairPullRequests = new ConcurrentHashMap<>();
 
     /**
      * Creates a guarded executor with all safety boundaries configured.
@@ -153,39 +155,37 @@ public final class GuardedActionExecutor implements ActionExecutor {
         if (maxPolls < 1 || pollIntervalSeconds < 0) {
             throw new IllegalArgumentException("maxPolls must be >= 1 and pollIntervalSeconds >= 0");
         }
+        Optional<ActionOutcome> completed = repository.find(runKey)
+                .map(state -> state.outcomes())
+                .filter(outcomes -> !outcomes.isEmpty())
+                .map(outcomes -> outcomes.get(outcomes.size() - 1))
+                .filter(outcome -> "FOLLOW_UP".equals(outcome.ruleName())
+                        && (outcome.status() == RunStatus.RESOLVED || outcome.status() == RunStatus.ESCALATED));
+        if (completed.isPresent()) {
+            return completed.get();
+        }
+
         try {
             String conclusion = "in_progress";
-            int expectedAttempt = expectedFollowUpAttempt.getOrDefault(runKey, 1);
+            String repairPullRequest = repairPullRequests.get(runKey);
+            int expectedAttempt = repairPullRequest == null ? expectedFollowUpAttempt.getOrDefault(runKey, 1) : 1;
             for (int poll = 0; poll < maxPolls; poll++) {
-                GitHubActionsClient.RunAttemptStatus snapshot =
-                        gitHubClient.fetchRunAttemptStatus(runKey.repository(), runKey.runId());
-                conclusion = snapshot.conclusion();
-                if (snapshot.runAttempt() >= expectedAttempt) {
-                    if ("success".equalsIgnoreCase(conclusion)) {
-                        expectedFollowUpAttempt.remove(runKey);
-                        ActionOutcome resolved = new ActionOutcome(
-                                runKey,
-                                "FOLLOW_UP",
-                                new Action.Suggest("Follow-up run succeeded"),
-                                RunStatus.RESOLVED,
-                                "Follow-up run " + runKey.runId()
-                                        + " attempt " + snapshot.runAttempt()
-                                        + " completed with conclusion=success",
-                                Instant.now());
-                        repository.record(resolved);
-                        return resolved;
-                    }
-                    if (!isPendingConclusion(conclusion)) {
-                        expectedFollowUpAttempt.remove(runKey);
-                        return recordEscalation(
-                                runKey,
-                                "FOLLOW_UP",
-                                "Follow-up run " + runKey.runId()
-                                        + " attempt " + snapshot.runAttempt()
-                                        + " did not succeed (conclusion=" + conclusion + ")");
-                    }
+                Optional<String> followUpRun = repairPullRequest == null
+                        ? Optional.of(runKey.runId()) : findRepairRun(runKey, repairPullRequest);
+                if (followUpRun.isEmpty()) {
+                    conclusion = "awaiting_repair_workflow";
                 } else {
-                    conclusion = "awaiting_attempt_" + expectedAttempt;
+                    String observedRun = followUpRun.get();
+                    GitHubActionsClient.RunAttemptStatus snapshot =
+                            gitHubClient.fetchRunAttemptStatus(runKey.repository(), observedRun);
+                    if (snapshot.runAttempt() < expectedAttempt) {
+                        conclusion = "awaiting_attempt_" + expectedAttempt;
+                    } else {
+                        conclusion = snapshot.conclusion();
+                        if (!isPendingConclusion(conclusion)) {
+                            return recordFollowUp(runKey, observedRun, snapshot);
+                        }
+                    }
                 }
                 if (poll + 1 < maxPolls && pollIntervalSeconds > 0) {
                     sleeper.sleepSeconds(pollIntervalSeconds);
@@ -213,6 +213,38 @@ public final class GuardedActionExecutor implements ActionExecutor {
                     "FOLLOW_UP",
                     "Follow-up verification failed: " + ex.getMessage());
         }
+    }
+
+    private String openTrackedRepair(RunKey incident, String repairBranch, String title,
+            String body, Map<String, String> updatedFiles) {
+        String pullRequest = repairGateway.openRepairPullRequest(
+                incident.repository(), baseBranch, repairBranch, title, body, updatedFiles);
+        repairPullRequests.put(incident, pullRequest);
+        return pullRequest;
+    }
+
+    private Optional<String> findRepairRun(RunKey incident, String repairPullRequest) {
+        return repairGateway.findMergedCommit(incident.repository(), repairPullRequest)
+                .flatMap(commit -> gitHubClient.findRepairRun(
+                        incident.repository(), incident.runId(), baseBranch, commit))
+                .filter(runId -> !runId.equals(incident.runId()));
+    }
+
+    private ActionOutcome recordFollowUp(RunKey incident, String observedRun,
+            GitHubActionsClient.RunAttemptStatus snapshot) {
+        String description = "Follow-up run " + observedRun + " attempt " + snapshot.runAttempt();
+        ActionOutcome outcome;
+        if ("success".equalsIgnoreCase(snapshot.conclusion())) {
+            outcome = new ActionOutcome(incident, "FOLLOW_UP", new Action.Suggest("Follow-up run succeeded"),
+                    RunStatus.RESOLVED, description + " completed with conclusion=success", Instant.now());
+            repository.record(outcome);
+        } else {
+            outcome = recordEscalation(incident, "FOLLOW_UP",
+                    description + " did not succeed (conclusion=" + snapshot.conclusion() + ")");
+        }
+        expectedFollowUpAttempt.remove(incident);
+        repairPullRequests.remove(incident);
+        return outcome;
     }
 
     private static boolean isPendingConclusion(String conclusion) {
@@ -287,9 +319,8 @@ public final class GuardedActionExecutor implements ActionExecutor {
                 + proposal.summary() + "\n\n"
                 + "Validation: " + validation.message();
         try {
-            String prUrl = repairGateway.openRepairPullRequest(
-                    event.repository(),
-                    baseBranch,
+            String prUrl = openTrackedRepair(
+                    runKey,
                     repairBranch,
                     title,
                     body,

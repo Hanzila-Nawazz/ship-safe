@@ -1,6 +1,7 @@
 package edu.nust.seecs.shipsafe.execution;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Gateway for opening a reviewed repair pull request on a dedicated branch.
@@ -27,4 +28,15 @@ public interface RepairGateway {
             String title,
             String body,
             Map<String, String> updatedFiles);
+
+    /**
+     * Looks up the commit that reached the base branch after a human merged the repair.
+     *
+     * @param repository repository that owns the repair PR
+     * @param pullRequest URL or identifier returned when the repair PR was opened
+     * @return merged commit SHA, or empty while waiting for a merge
+     */
+    default Optional<String> findMergedCommit(String repository, String pullRequest) {
+        return Optional.empty();
+    }
 }
