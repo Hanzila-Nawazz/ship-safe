@@ -13,7 +13,7 @@ The `edu/nust/seecs/shipsafe` folders under `src/main/java` and `src/test/java` 
 - On the first run, the checked-in Maven Wrapper downloads Maven 3.9.15 if it is not cached. Maven then downloads the configured dependencies. Internet access is needed for those first downloads.
 - A successful build ends with `BUILD SUCCESS`. B1 alone had one test; merged B2 has four. The B4 policy branch has nine passing tests with assertions enabled.
 - Run the bootstrap CLI with `java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe`. It should print `ShipSafe bootstrap ready: 10 policy rules available.`
-- The original Assignment 2 checker remains in `src/assignment2/`. From that folder, run `java rulesVerifier.java`; it should finish with `PASS: 10 valid rules; 15 matching examples.`
+- The original policy checker remains available in `src/policy/`. From that folder, run `java PolicyExamplesVerifier.java`; it should finish with `PASS: 10 valid rules; 15 matching examples.`
 
 The wrapper scripts are based on Apache Maven Wrapper 3.3.4's `only-script` distribution. The Windows script includes a small null-target check so it works when the Maven home folder is an ordinary directory. Maven `target/` output, local cache folders, IDE files, and `.env` secrets are ignored by Git.
 
@@ -25,10 +25,12 @@ The wrapper scripts are based on Apache Maven Wrapper 3.3.4's `only-script` dist
 | `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties` | Same Maven version and build command for both teammates. |
 | `src/main/java/edu/nust/seecs/shipsafe/` | Application source. It currently contains a minimal CLI entry point. |
 | `src/test/java/edu/nust/seecs/shipsafe/` | JUnit tests. The first test checks that the submitted rule file is packaged. |
-| `src/assignment2/` | Original ten rules, examples, and checker. These remain the baseline for later ANTLR work. |
+| `src/policy/` | The ten deployment rules, examples, and standalone checker; these remain the policy baseline. |
 | `docs/` | Course handouts, decisions, build instructions, team ownership, and milestone status. |
 
-ANTLR's **runtime dependency** is present. The ANTLR code-generation plugin and `.g4` grammar belong to B5, when the parser is implemented. This keeps the B1 build small and verifiable.
+ANTLR's **runtime dependency** was added in B1. B5 adds the pinned ANTLR code-generation plugin and `.g4` grammar; Maven now generates parser sources under ignored `target/` during a build. The B1 build remained small until parsing was implemented.
+
+The B5 grammar lives under `src/main/antlr4/edu/nust/seecs/shipsafe/policy/antlr/`, matching the package of its generated Java files under `target/generated-sources/antlr4/`. If VS Code keeps stale red Java diagnostics after a successful `clean test`, open the repository root containing `pom.xml` and run **Java: Import Java projects in workspace**. If the old diagnostics remain, run **Java: Clean Java Language Server Workspace** and let it reload. Use the Java extension's standard mode so Maven dependencies and generated sources are resolved. Generated files in `target/` should not be edited directly.
 
 ## What was verified here
 

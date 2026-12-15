@@ -29,7 +29,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### A2. Write the ten Assignment 2 rules
 
-**Status:** Approved by user. `src/assignment2/deployment_rules.dsl` contains the ten rules.
+**Status:** Approved by user. `src/policy/deployment_rules.dsl` contains the ten rules; its content is unchanged after the project-focused folder rename.
 
 - [x] Create one `.dsl` source file with ten distinct, named rules for: network timeout; API rate limit; known flaky test; formatting/import-order failure; compilation failure; ordinary test failure; missing secret; repository permission failure; dependency security finding; failed deployment health check.
 - [x] Give retries an attempt limit. Route secrets, permissions, security findings, and health failures to a developer. Only the formatting/import rule may propose a code fix at this stage.
@@ -82,6 +82,8 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - **Review gate:** AF/RI are understandable, assertions pass, and white-box tests show no rep exposure.
 
 ### B5. Parse the Assignment 2 language with ANTLR
+
+**Status:** Implemented on `feature/policy-antlr-parser` and awaiting Hanzila's milestone review. The branch is based on the open B4 policy branch. All ten unchanged rules parse, malformed input yields line/column diagnostics, and the clean assertion-enabled build passes 15 tests. See `docs/architecture/B5_ANTLR_PARSER.md`. Keep the boxes open until review and PR merge.
 
 - [ ] Turn the accepted A1 syntax into a `.g4` grammar without changing the meaning of the ten submitted rules.
 - [ ] Build typed AST nodes using a custom ANTLR visitor. Return useful line/column errors for bad syntax without crashing the main application.
@@ -158,4 +160,4 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C approved
 - [ ] Part D approved and final project ready
 
-**Current review gate: Hanzila's B4 policy portion.** Assignment 2, B1, and B2 are complete. Aryan is starting B3 telemetry. Review the rule collection and its tests before Hanzila starts B5; the overall B4 gate also needs Aryan's run-state ADT.
+**Current review gates: Hanzila's B4 PR and B5 parser.** Assignment 2, B1, and B2 are complete. B5 is implemented on a separate branch based on B4 and awaits review; do not start B6 until its gate is satisfied. Aryan is starting B3 telemetry, and the overall B4 gate still needs his run-state ADT.

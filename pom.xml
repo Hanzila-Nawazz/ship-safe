@@ -34,7 +34,7 @@
     <build>
         <resources>
             <resource>
-                <directory>src/assignment2</directory>
+                <directory>src/policy</directory>
                 <targetPath>policies</targetPath>
                 <includes>
                     <include>deployment_rules.dsl</include>
@@ -42,6 +42,22 @@
             </resource>
         </resources>
         <plugins>
+            <plugin>
+                <groupId>org.antlr</groupId>
+                <artifactId>antlr4-maven-plugin</artifactId>
+                <version>${antlr.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>antlr4</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <visitor>true</visitor>
+                    <listener>false</listener>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-clean-plugin</artifactId>
