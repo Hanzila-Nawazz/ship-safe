@@ -54,7 +54,14 @@ public final class LogExcerpt {
                 wasTruncated = true;
                 break;
             }
-            String safeLine = EvidenceSanitizer.sanitize(line, MAX_TOTAL_CHARS);
+            String fullSanitized = EvidenceSanitizer.sanitize(line, Integer.MAX_VALUE);
+            boolean lineTruncated = fullSanitized.length() > MAX_TOTAL_CHARS;
+            String safeLine = lineTruncated
+                    ? EvidenceSanitizer.sanitize(fullSanitized, MAX_TOTAL_CHARS)
+                    : fullSanitized;
+            if (lineTruncated) {
+                wasTruncated = true;
+            }
             int separatorCost = sanitized.isEmpty() ? 0 : 1;
             if (usedChars + separatorCost + safeLine.length() > MAX_TOTAL_CHARS) {
                 int remaining = MAX_TOTAL_CHARS - usedChars - separatorCost;
