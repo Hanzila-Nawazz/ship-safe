@@ -68,4 +68,4 @@ The checker reads `deployment_rules.dsl` and `policy_examples.tsv` from its work
 
 ## Current boundary
 
-This Assignment 2 package defines and checks policy decisions. The full semester project will add ANTLR parsing, AST execution, real log ingestion, concurrency, repair PR creation, tests, and agent documentation in later milestones.
+This Assignment 2 package defines the policy baseline. The B5 parser and B6 evaluator use the same rule file and pass the fifteen baseline examples on the B6 branch. The [project checklist](../PROJECT_CHECKLIST.md) tracks live log ingestion, concurrency, and repair PR creation.

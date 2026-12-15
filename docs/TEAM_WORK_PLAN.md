@@ -34,4 +34,4 @@ The interface between lanes stays simple: **Aryan's adapter creates a `FailureEv
 
 ## Current parallel work
 
-Aryan is starting B3 immutable telemetry and owns the separate B4 run-state repository. Hanzila's B4 rule collection has an open PR. The B5 parser is in a draft PR based on B4, and the B6 evaluator is implemented on `feature/policy-rule-engine` based on B5. Review and merge the policy changes in dependency order: B4, B5, then B6. The evidence notes are in `docs/architecture/`.
+Aryan owns B3 immutable telemetry and the separate B4 run-state repository. Hanzila's B4 rule collection has an open PR. B5, B6, B7, and D1 have draft PRs, and the C3 branch was pushed after its local Ollama verification. Peer review and merge proceed B4 → B5 → B6 → B7 → C3 → D1. The [handoff](handoff/README.md) records the branch baselines and walks Aryan through review, live ingestion, controlled actions, and final evidence. The [CEP evidence map](handoff/CEP_EVIDENCE.md) also identifies the remaining shared work and Aryan's second D1 report.

@@ -12,7 +12,7 @@ This file records the decisions behind Assignment 2 so a teammate or another age
 - **2026-12-10 project state:** The B1 Java/Maven build and first JUnit test pass. Hanzila committed and pushed `feature/project-bootstrap` and confirmed the build in his own terminal. Aryan's fresh-clone run, reviewed PR, and Hanzila's B1 approval remain.
 - **Assignment requirement:** At least ten coded rules in the project's little language. The handout did not explicitly require a formal report, parser, live GitHub connection, or a particular file extension.
 - **2026-12-12 project update:** Aryan verified the B1 build, CLI, and Assignment 2 checker from a fresh Windows/JDK 17 clone, approved PR #1, and Hanzila merged it into `main`.
-- **Current focus:** B2 shared contracts merged through PR #2 at `d03052d`. Hanzila's B4 rule collection has an open PR; B5 ANTLR parsing is implemented on a separate branch awaiting review. Aryan is starting B3 telemetry. See `docs/PROJECT_CHECKLIST.md` for the current gates.
+- **Project handoff:** The B6 branch passes all fifteen examples through the B5 parser and B6 evaluator. See the [project checklist](../PROJECT_CHECKLIST.md) for current milestones and PR status.
 - **B1 reuse:** The original rules now live at `src/policy/deployment_rules.dsl` with unchanged content. Maven packages them as `policies/deployment_rules.dsl` so the Java app and its tests can load the same submitted rule set. The renamed standalone checker and fifteen examples still run independently.
 - **Sources:** `docs/course/Assignment # 2 (3) (1).pdf` and `docs/course/Semester Project CEP (2).docx`.
 
@@ -86,4 +86,4 @@ Every row is expressed in `src/policy/deployment_rules.dsl`. The fifteen example
 
 ## Review and next action
 
-**Next project step:** Complete review of Hanzila's B4 PR and B5 parser milestone. After B4 merges, update the B5 branch against `main`, rerun its tests, and open a separate B5 PR for Aryan's review. The submitted ten rules and fifteen examples remain unchanged for B6 acceptance.
+See the [project checklist](../PROJECT_CHECKLIST.md) for the policy review order and [B7 design plan](../architecture/B7_ROOT_CAUSE_PLAN.md) for the next milestone.

@@ -18,7 +18,7 @@ The overlap tests use small policy strings parsed by B5. Fixture events carry sa
 
 `DslRuleEngine` walks the parsed rules in file order. A match replaces the current winner only at a higher priority. A rule with joined conditions matches when both conditions hold. A decision includes the rule name, the requested action, and a reason based on the structured event and its sanitized evidence. When no rule matches, the decision requests escalation under `DEFAULT`.
 
-`DslRuleEngineTest` covers all 15 baseline rows and the focused cases above. The clean Maven test run with assertions enabled passed 21 tests, including six B6 tests. B6 is on `feature/policy-rule-engine` based on B5 and awaits review. Review and merge the policy branches in dependency order.
+`DslRuleEngineTest` covers all 15 baseline rows and the focused cases above. The clean Maven test run with assertions enabled passed 21 tests, including six B6 tests. Hanzila reviewed B6, pushed `feature/policy-rule-engine`, and opened a draft PR. Peer review and merge follow B4 and B5. See [B7 workflow failure tracing](B7_ROOT_CAUSE_PLAN.md) for the next milestone's implementation and test evidence.
 
 ```powershell
 .\mvnw.cmd -DargLine=-ea clean test
