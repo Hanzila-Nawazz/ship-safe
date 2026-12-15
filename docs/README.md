@@ -21,6 +21,7 @@ We are building a secure deployment incident agent for the SE314 semester projec
 | `docs/architecture/C3_INCIDENT_ADVICE.md` | Developer advice, evidence checks, provider setup, and C1 handoff. |
 | `docs/evidence/D1_DIAGNOSIS_DEPTH_BUG.md` | Baseline reproduction, failing assertion, fix, and passing B7 regression. |
 | `docs/TEAM_WORK_PLAN.md` | Independent work split for Hanzila and Aryan after shared interfaces are agreed. |
+| `docs/handoff/` | [Aryan's step-by-step handoff](handoff/README.md), [demo runbook](handoff/DEMO.md), and [CEP evidence map](handoff/CEP_EVIDENCE.md). |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties` | Java 17/Maven build and checked-in wrapper so teammates use the same command. |
 | `.gitignore`, `.gitattributes` | Keep generated/secret files out of Git and preserve wrapper script line endings. |
 | `src/main/java/edu/nust/seecs/shipsafe/ShipSafe.java` | Minimal command-line entry point for the B1 build; full agent behavior comes later. |
@@ -52,7 +53,8 @@ We are building a secure deployment incident agent for the SE314 semester projec
 - B2 shared contracts and architecture notes merged into `main` through PR #2 at `d03052d` on 2026-12-12.
 - Aryan owns B3 immutable telemetry and the B4 run-state repository. Hanzila's B4 rule collection has an open PR.
 - B5 is in a draft PR based on B4. Hanzila reviewed B6 locally, pushed it, and opened a draft PR based on B5. Peer review and merge are pending.
-- B7 has a draft PR based on B6. C3 passed the local Ollama check and was pushed. Hanzila's first D1 bug report and fix are ready for review. Three GitHub Actions runner excerpts are available for C1.
+- B7 has a draft PR based on B6. C3 passed the local Ollama check and was pushed. Hanzila's first D1 bug report and fix are in a draft PR. Three GitHub Actions runner excerpts are available for C1.
+- The handoff records what Aryan can review now and what the team still needs to verify for final delivery.
 
 ## Run and submission
 
@@ -60,4 +62,4 @@ From `src/policy/`, run `java PolicyExamplesVerifier.java`. It should end with `
 
 ## Next work
 
-Review the D1 fix and report. Peer review and merge for the policy changes proceed in dependency order: B4, B5, B6, B7, then C3. Aryan owns C1 live log retrieval and the second D1 bug report.
+Follow the [Aryan handoff](handoff/README.md) starting with B4 review. The first live checkpoint is the C1 GitHub compiler failure, and the second D1 report remains with Aryan.

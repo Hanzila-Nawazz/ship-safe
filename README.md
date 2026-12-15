@@ -4,6 +4,15 @@ ShipSafe is our SE314 Software Construction semester project. We are building a 
 
 The final product is a **runnable Java tool with a clear command-line view**. A live or simulated failure will show the matched rule, the decision, and what happened afterward. The current command-line program is only a build bootstrap; monitoring and repair behavior come in later milestones.
 
+## Aryan's handoff
+
+Start with the [step-by-step handoff](docs/handoff/README.md). It lists each PR's head, base, review checks, and test results, then walks through the remaining implementation and final submission.
+
+1. **Review the policy PRs in order.** Start with B4, then B5, B6, B7, C3, and D1. Test each PR at its current head, leave a GitHub review, and merge in order after approval and passing checks. The guide explains how to move each child PR to `main`.
+2. **Build telemetry and run state.** Complete B3, the run-state half of B4, and B8 concurrency. Hanzila reviews your PRs. Independent operations work can proceed while the policy drafts are in review.
+3. **Get the first live GitHub decision.** In C1, read the failed compile job from the [existing demo run](https://github.com/Hanzila-Nawazz/ship-safe-failure-demo/actions/runs/48984716873) and display the evidence and `COMPILATION_ERROR` decision in read-only mode. Then connect B7 job tracing and C3 advice to the live path.
+4. **Finish controlled actions and evidence.** Implement C2 retries, a validated repair PR, and follow-up verification. Complete the second D1 bug report, run D2 integration, and rehearse D3 together. Use the [demo runbook](docs/handoff/DEMO.md) and [CEP evidence map](docs/handoff/CEP_EVIDENCE.md).
+
 ## Project status
 
 - **Assignment 2: submitted.** It produced ten DSL rules, fifteen sample events, and a small Java checker. These remain the policy baseline for the final project.
@@ -14,7 +23,8 @@ The final product is a **runnable Java tool with a clear command-line view**. A 
 - **B6 rule evaluation:** Hanzila reviewed the evaluator and opened a draft PR from `feature/policy-rule-engine`. It depends on B5. All 15 baseline cases pass through the parser and evaluator. See the [B6 test plan](docs/architecture/B6_TEST_PLAN.md).
 - **B7 workflow diagnosis:** draft PR from `feature/policy-root-cause` based on B6. It follows job dependencies, shows candidate failed jobs and their paths, and flags incomplete diagnoses. See the [B7 design and tests](docs/architecture/B7_ROOT_CAUSE_PLAN.md).
 - **C3 developer advice:** verified with Ollama and pushed to `feature/policy-ai-advice` for review. The adviser adds evidence-linked guidance to an escalation while preserving the policy decision. See the [C3 evidence](docs/architecture/C3_INCIDENT_ADVICE.md#local-model-evidence).
-- **D1 bug-fix evidence:** Hanzila reproduced and fixed a diagnosis defect that hid a failed job reachable by a shorter route. See the [first bug report](docs/evidence/D1_DIAGNOSIS_DEPTH_BUG.md).
+- **D1 bug-fix evidence:** Hanzila's draft PR from `bugfix/policy-diagnosis-depth` fixes a diagnosis defect that hid a failed job reachable by a shorter route. See the [first bug report](docs/evidence/D1_DIAGNOSIS_DEPTH_BUG.md). Aryan's second report is pending.
+- **Handoff and grading:** the policy demo and evidence map are ready for review. The full integration demo remains a shared deliverable.
 - **GitHub Actions integration:** three runner log excerpts are saved for C1. Live integration, concurrency, controlled actions, and the final demo are tracked in the [project checklist](docs/PROJECT_CHECKLIST.md).
 
 ## Get started
@@ -28,7 +38,7 @@ From the repository root:
 java -cp target/classes edu.nust.seecs.shipsafe.ShipSafe
 ```
 
-On macOS or Linux, use `sh ./mvnw clean test` for the build. The C3 branch passes 39 regular tests and passed 40 with the local Ollama check enabled. The CLI currently prints `ShipSafe bootstrap ready: 10 policy rules available.`
+On macOS or Linux, use `sh ./mvnw clean test` for the build. The D1 baseline passed 40 regular tests with assertions enabled and skipped two opt-in model checks. The CLI currently prints `ShipSafe bootstrap ready: 10 policy rules available.`
 
 To run the original Assignment 2 examples:
 
@@ -44,10 +54,11 @@ That checker should end with `PASS: 10 valid rules; 15 matching examples.` Retur
 | Area | Purpose |
 | --- | --- |
 | `src/policy/` | Deployment DSL rules, policy examples, and a standalone baseline checker. |
-| `src/main/java/edu/nust/seecs/shipsafe/` | Java application code. The nested folders represent the single package `edu.nust.seecs.shipsafe`. |
+| `src/main/java/edu/nust/seecs/shipsafe/` | Java application code and its core, policy, diagnosis, and advice subpackages. |
 | `src/test/java/edu/nust/seecs/shipsafe/` | Automated Java tests. |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/` | Repeatable build and dependency configuration. |
 | `docs/` | Course handouts, build instructions, design context, team plan, and milestone evidence. |
+| `docs/handoff/` | Aryan's handoff guide, demo runbook, and CEP evidence map. |
 
 Build output goes into `target/` and is ignored by Git. Keep credentials in local environment variables or ignored `.env` files; never commit them.
 
