@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-Hanzila's B5 parser is implemented on `feature/policy-antlr-parser` and awaits milestone review. This branch was created from the B4 policy branch while its PR was open, so it includes B4 until that PR merges. The ten submitted rules now live at `src/policy/deployment_rules.dsl`; their content was not edited.
+Hanzila's B5 parser is implemented on `feature/policy-antlr-parser`. Its draft PR targets the B4 policy branch. The ten submitted rules now live at `src/policy/deployment_rules.dsl`.
 
 The former `src/assignment2/` directory was renamed to `src/policy/` so its name describes its continuing role. The examples are now `policy_examples.tsv`, and the standalone checker is `PolicyExamplesVerifier.java`. Git blob hashes confirm the DSL and example data are unchanged; the checker still passes all fifteen examples. Historical Assignment 2 documentation remains under `docs/assignment2/` as submission context.
 
@@ -26,4 +26,4 @@ Run from the repository root:
 
 The B5 branch passed 15 tests: six parser tests and nine earlier tests. The parser tests load all ten original rules, inspect names/order and representative condition/action values, accept documented integer equality, and cover malformed and unsafe inputs. The original Assignment 2 checker still reports `PASS: 10 valid rules; 15 matching examples.`
 
-At B6, the engine will evaluate this AST against `FailureEvent`, choose the highest-priority matching rule with file-order ties, and return a `Decision` or safe default escalation. The parser itself has no GitHub credentials or network behavior.
+The [B6 evaluator](B6_TEST_PLAN.md) uses this AST with `FailureEvent`, chooses the highest-priority matching rule with file-order ties, and returns a `Decision` with a default escalation when no rule matches.

@@ -68,7 +68,7 @@ classDiagram
       +record(outcome) void
     }
     class WorkflowGraph {
-      +findRootCause(jobId) JobId
+      +findRootCause(jobId) Diagnosis
     }
     FailureSource --> FailureEvent
     DslParser --> RuleEngine
@@ -80,7 +80,7 @@ classDiagram
     FailureSource --> WorkflowGraph
 ```
 
-`DslParser`, `ActionExecutor`, `RunStateRepository`, and `WorkflowGraph` are design boundaries, **not implemented classes yet**. Their names and method shapes may be refined when their milestone starts. The implemented Java contracts are in `src/main/java/edu/nust/seecs/shipsafe/core/`.
+The class diagram shows the B2 design with the B7 diagnosis return type. The B5 branch implements `DslParser`, and the B6 branch implements `RuleEngine` as `DslRuleEngine`. `ActionExecutor` and `RunStateRepository` remain later milestones. The [B7 implementation](B7_ROOT_CAUSE_PLAN.md) returns a diagnosis with candidates, dependency paths, and uncertainty. The B2 Java contracts are in `src/main/java/edu/nust/seecs/shipsafe/core/`.
 
 ## Implemented B2 contracts
 
@@ -91,7 +91,7 @@ classDiagram
 | `RuleEngine.evaluate(event)` | Hanzila implements; Aryan can call it without parsing DSL text. | Select highest matching priority, then file order. Returns `DEFAULT` escalation when no rule matches. No network, retry, or PR side effects. |
 | `Decision` and `Action` | Engine produces; executor consumes. | A decision names the matched rule and reason. Typed actions are `Retry`, `ProposeFix`, `Suggest`, and `Escalate`, matching Assignment 2. Constructing one does not execute it. |
 
-Public Java APIs have Javadoc parameters, return/exception behavior where applicable, and explicit preconditions/postconditions. Constructors reject basic invalid values. The real policy engine, full telemetry validation, concurrency, and external actions are later milestones.
+Public Java APIs have Javadoc parameters, return/exception behavior where applicable, and explicit preconditions/postconditions. Constructors reject basic invalid values. For the current policy engine and integration status, see the [project checklist](../PROJECT_CHECKLIST.md).
 
 ## Decisions to keep the two work lanes independent
 
