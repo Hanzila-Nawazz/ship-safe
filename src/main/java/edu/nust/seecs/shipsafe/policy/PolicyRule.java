@@ -23,4 +23,15 @@ public record PolicyRule(String name, int priority, Condition condition, Action 
             throw new IllegalArgumentException("rule needs name, priority, condition, and action");
         }
     }
+
+    boolean hasRequiredRetryLimit() {
+        return !(action instanceof Action.Retry) || hasAttemptLimit(condition);
+    }
+
+    private static boolean hasAttemptLimit(Condition condition) {
+        if (condition instanceof Condition.And both) {
+            return hasAttemptLimit(both.left()) || hasAttemptLimit(both.right());
+        }
+        return condition instanceof Condition.AttemptsLessThan;
+    }
 }

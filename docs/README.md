@@ -16,6 +16,7 @@ We are building a secure deployment incident agent for the SE314 semester projec
 | `docs/architecture/B2_ARCHITECTURE.md` | B2 data flow, component view, shared Java contracts, test partitions, and review gate. |
 | `docs/architecture/B4_RULE_COLLECTION.md` | B4 policy ADT meaning, invariant, assertion checks, tests, and B5/B6 handoff. |
 | `docs/architecture/B5_ANTLR_PARSER.md` | B5 grammar, parser/AST boundary, controlled diagnostics, test evidence, and B6 handoff. |
+| `docs/architecture/B6_TEST_PLAN.md` | B6 rule evaluation cases, implementation evidence, and the GitHub Actions demo workflow. |
 | `docs/TEAM_WORK_PLAN.md` | Independent work split for Hanzila and Aryan after shared interfaces are agreed. |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties` | Java 17/Maven build and checked-in wrapper so teammates use the same command. |
 | `.gitignore`, `.gitattributes` | Keep generated/secret files out of Git and preserve wrapper script line endings. |
@@ -39,7 +40,7 @@ We are building a secure deployment incident agent for the SE314 semester projec
 - Assignment 2 (A1–A3) was completed and submitted, as confirmed by Hanzila. The report, upload ZIP, and report-builder script were removed from this local directory after submission.
 - The ten DSL rules and fifteen examples remain as fixtures for the full project.
 - B1 is complete: Aryan ran the bootstrap from a fresh Windows/JDK 17 clone, verified its test, CLI, and Assignment 2 checker, and approved PR #1. Hanzila merged PR #1 into `main` on 2026-12-12.
-- The full CEP agent, rule execution, live GitHub integration, and concurrent workers have not been implemented.
+- The full CEP agent, live GitHub integration, and concurrent workers are later milestones.
 - B2 shared contracts and architecture notes merged into `main` through PR #2 at `d03052d` on 2026-12-12.
 - Aryan is starting B3 immutable telemetry. Hanzila's B4 rule collection is implemented and tested on `feature/policy-rule-adt`, awaiting review; Aryan's B4 run-state repository remains separate work.
 - Hanzila's B5 ANTLR parser is implemented and tested on `feature/policy-antlr-parser`, based on B4 while its PR is open; B5 awaits review.
@@ -50,4 +51,4 @@ From `src/policy/`, run `java PolicyExamplesVerifier.java`. It should end with `
 
 ## Next work
 
-Next, finish review of Hanzila's B4 PR and review the B5 parser, grammar, diagnostics, and tests. After B4 merges, update the B5 branch against `main`, rerun the build, and open a separate B5 PR for Aryan's review. Aryan continues B3 telemetry and later his B4 run-state repository. Do not begin B6 until the B5 review gate is satisfied.
+B6 rule evaluation is implemented and tested on a branch based on B5. Review and merge the policy changes in dependency order: B4, B5, then B6. Aryan continues B3 telemetry and later his B4 run-state repository.

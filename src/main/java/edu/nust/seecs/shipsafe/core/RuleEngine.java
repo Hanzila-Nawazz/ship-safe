@@ -2,7 +2,7 @@ package edu.nust.seecs.shipsafe.core;
 
 /**
  * Applies parsed DSL rules to one normalized event without external side effects.
- * The real ANTLR-backed implementation belongs to B5 and B6.
+ * B5 parses the policy and B6 provides the evaluator.
  */
 @FunctionalInterface
 public interface RuleEngine {
