@@ -141,6 +141,11 @@ class OperationsEndToEndTest {
             public String fetchRunConclusion(String repository, String originalRunId) {
                 return "success";
             }
+
+            @Override
+            public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
+                return new RunAttemptStatus(2, "completed", "success");
+            }
         };
     }
 }
