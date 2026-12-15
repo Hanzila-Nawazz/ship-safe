@@ -107,25 +107,36 @@ public final class GuardedActionExecutor implements ActionExecutor {
         }
         RunKey runKey = new RunKey(event.repository(), event.runId());
         String actionKey = IncidentWorkerPool.actionKeyFor(event, decision);
+        boolean workerHoldsClaim = IncidentWorkerPool.holdsActiveClaim(runKey, actionKey);
 
-        if (!repository.claim(runKey, actionKey)) {
-            return recordEscalation(
+        if (!workerHoldsClaim && !repository.claim(runKey, actionKey)) {
+            return recordIfStandalone(
+                    workerHoldsClaim,
                     runKey,
                     decision.ruleName(),
                     "Duplicate action suppressed for key " + actionKey);
         }
 
         Action action = decision.action();
+        ActionOutcome outcome;
         if (action instanceof Action.Retry retry) {
-            return executeRetry(event, decision, runKey, retry);
+            outcome = executeRetry(event, decision, runKey, retry);
+        } else if (action instanceof Action.ProposeFix proposeFix) {
+            outcome = executeRepair(event, decision, runKey, proposeFix);
+        } else {
+            String summary = action instanceof Action.Suggest suggest ? suggest.message() : decision.reason();
+            outcome = new ActionOutcome(
+                    runKey,
+                    decision.ruleName(),
+                    new Action.Escalate(summary),
+                    RunStatus.ESCALATED,
+                    summary,
+                    Instant.now());
         }
-        if (action instanceof Action.ProposeFix proposeFix) {
-            return executeRepair(event, decision, runKey, proposeFix);
+        if (!workerHoldsClaim) {
+            repository.record(outcome);
         }
-        return recordEscalation(
-                runKey,
-                decision.ruleName(),
-                action instanceof Action.Suggest suggest ? suggest.message() : decision.reason());
+        return outcome;
     }
 
     /**
@@ -256,7 +267,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
 
     private ActionOutcome executeRetry(FailureEvent event, Decision decision, RunKey runKey, Action.Retry retry) {
         if (event.attempts() >= maxRetries) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Retry cap reached (" + event.attempts() + "/" + maxRetries + "); escalating to developer");
@@ -265,23 +276,21 @@ public final class GuardedActionExecutor implements ActionExecutor {
             sleeper.sleepSeconds(retry.delaySeconds());
             gitHubClient.rerunFailedJobs(event.repository(), event.runId());
             expectedFollowUpAttempt.put(runKey, event.attempts() + 2);
-            ActionOutcome outcome = new ActionOutcome(
+            return new ActionOutcome(
                     runKey,
                     decision.ruleName(),
                     retry,
                     RunStatus.RETRY_REQUESTED,
                     "Requested bounded retry (delay=" + retry.delaySeconds() + "s, attempt=" + (event.attempts() + 1) + ")",
                     Instant.now());
-            repository.record(outcome);
-            return outcome;
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Retry wait interrupted before requesting rerun");
         } catch (GitHubAdapterException ex) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "GitHub retry request failed: " + ex.getMessage());
@@ -291,7 +300,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
     private ActionOutcome executeRepair(FailureEvent event, Decision decision, RunKey runKey, Action.ProposeFix proposeFix) {
         AllowlistedFixer fixer = allowlistedFixers.get(proposeFix.fixerName());
         if (fixer == null) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Rejected non-allowlisted fixer: " + proposeFix.fixerName());
@@ -299,7 +308,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
 
         FixProposal proposal = fixer.prepareFix(event, candidateFilesSupplier.get());
         if (proposal.updatedFiles().isEmpty()) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Fixer " + fixer.name() + " produced no deterministic file updates; escalating");
@@ -307,7 +316,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
 
         FixValidator.ValidationResult validation = fixValidator.validate(proposal);
         if (!validation.passed()) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Repair validation failed for " + fixer.name() + ": " + validation.message());
@@ -325,32 +334,42 @@ public final class GuardedActionExecutor implements ActionExecutor {
                     title,
                     body,
                     proposal.updatedFiles());
-            ActionOutcome outcome = new ActionOutcome(
+            return new ActionOutcome(
                     runKey,
                     decision.ruleName(),
                     proposeFix,
                     RunStatus.REPAIR_PROPOSED,
                     "Opened validated repair PR on branch " + repairBranch + ": " + prUrl,
                     Instant.now());
-            repository.record(outcome);
-            return outcome;
         } catch (RuntimeException ex) {
-            return recordEscalation(
+            return escalationOutcome(
                     runKey,
                     decision.ruleName(),
                     "Failed to open repair PR: " + ex.getMessage());
         }
     }
 
+    private ActionOutcome recordIfStandalone(boolean workerHoldsClaim, RunKey runKey, String ruleName, String summary) {
+        ActionOutcome outcome = escalationOutcome(runKey, ruleName, summary);
+        if (!workerHoldsClaim) {
+            repository.record(outcome);
+        }
+        return outcome;
+    }
+
     private ActionOutcome recordEscalation(RunKey runKey, String ruleName, String summary) {
-        ActionOutcome outcome = new ActionOutcome(
+        ActionOutcome outcome = escalationOutcome(runKey, ruleName, summary);
+        repository.record(outcome);
+        return outcome;
+    }
+
+    private static ActionOutcome escalationOutcome(RunKey runKey, String ruleName, String summary) {
+        return new ActionOutcome(
                 runKey,
                 ruleName,
                 new Action.Escalate(summary),
                 RunStatus.ESCALATED,
                 summary,
                 Instant.now());
-        repository.record(outcome);
-        return outcome;
     }
 }

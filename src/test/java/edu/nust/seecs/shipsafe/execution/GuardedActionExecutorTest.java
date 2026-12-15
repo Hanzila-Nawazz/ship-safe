@@ -1,8 +1,11 @@
 package edu.nust.seecs.shipsafe.execution;
 
+import edu.nust.seecs.shipsafe.concurrency.FailureEventQueue;
+import edu.nust.seecs.shipsafe.concurrency.IncidentWorkerPool;
 import edu.nust.seecs.shipsafe.core.Action;
 import edu.nust.seecs.shipsafe.core.Decision;
 import edu.nust.seecs.shipsafe.core.FailureEvent;
+import edu.nust.seecs.shipsafe.core.RuleEngine;
 import edu.nust.seecs.shipsafe.github.GitHubActionsClient;
 import edu.nust.seecs.shipsafe.github.GitHubAdapterException;
 import edu.nust.seecs.shipsafe.github.WorkflowJob;
@@ -14,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -390,5 +394,62 @@ class GuardedActionExecutorTest {
         ActionOutcome resolved = executor.verifyFollowUp(runKey, 3, 1);
         assertEquals(RunStatus.RESOLVED, resolved.status());
         assertEquals(RunStatus.RESOLVED, repo.find(runKey).orElseThrow().status());
+    }
+
+    @Test
+    void workerPoolWithGuardedExecutorDoesNotSuppressFirstClaimedAction() throws InterruptedException {
+        AtomicInteger reruns = new AtomicInteger(0);
+        GitHubActionsClient client = new GitHubActionsClient() {
+            @Override
+            public List<WorkflowJob> listRunJobs(String repository, String runId) {
+                return List.of();
+            }
+
+            @Override
+            public String fetchJobLog(String repository, String jobId) {
+                return "";
+            }
+
+            @Override
+            public void rerunFailedJobs(String repository, String runId) {
+                reruns.incrementAndGet();
+            }
+
+            @Override
+            public String fetchRunConclusion(String repository, String originalRunId) {
+                return "success";
+            }
+
+            @Override
+            public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
+                return new RunAttemptStatus(2, "completed", "success");
+            }
+        };
+
+        RunStateRepository repo = new RunStateRepository();
+        GuardedActionExecutor executor = new GuardedActionExecutor(
+                client,
+                repo,
+                Map.of(),
+                proposal -> new FixValidator.ValidationResult(true, "ok"),
+                (r, base, branch, title, body, files) -> "unused",
+                Map::of,
+                "main",
+                2,
+                seconds -> { });
+
+        FailureEventQueue queue = new FailureEventQueue();
+        RuleEngine engine = event -> new Decision("NETWORK_TIMEOUT", new Action.Retry(30), "Transient timeout");
+        try (IncidentWorkerPool pool = new IncidentWorkerPool(2, queue, engine, repo, executor::execute)) {
+            pool.start();
+            assertTrue(queue.offer(new FailureEvent(
+                    "owner/repo", "run-99", "build", "network_timeout", "build", 0, false, "timeout")));
+            assertTrue(pool.stopAndAwait(5, TimeUnit.SECONDS));
+        }
+
+        assertEquals(1, reruns.get(), "First claimed retry must execute once instead of being suppressed");
+        var state = repo.find(new RunKey("owner/repo", "run-99")).orElseThrow();
+        assertEquals(RunStatus.RETRY_REQUESTED, state.status());
+        assertEquals(1, state.outcomes().size(), "Worker-dispatched execution must write exactly one audit entry");
     }
 }
