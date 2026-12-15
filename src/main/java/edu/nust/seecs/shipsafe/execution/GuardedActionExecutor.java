@@ -120,7 +120,14 @@ public final class GuardedActionExecutor implements ActionExecutor {
         } else if (action instanceof Action.ProposeFix proposeFix) {
             outcome = executeRepair(event, decision, runKey, proposeFix);
         } else {
-            String summary = action instanceof Action.Suggest suggest ? suggest.message() : decision.reason();
+            String summary;
+            if (action instanceof Action.Suggest suggest) {
+                summary = suggest.message();
+            } else if (action instanceof Action.Escalate escalate) {
+                summary = escalate.message();
+            } else {
+                summary = decision.reason();
+            }
             outcome = new ActionOutcome(
                     runKey,
                     decision.ruleName(),
