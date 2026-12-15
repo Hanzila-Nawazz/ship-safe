@@ -96,6 +96,44 @@ class GitHubAdapterTest {
     }
 
     @Test
+    void ignoresAnAssertionInTheTimestampedScriptEcho() {
+        String log = """
+                2026-12-12T14:19:32.0914276Z ##[group]Run cat > DemoTest.java
+                2026-12-12T14:19:32.0922058Z \u001b[36;1m  throw new AssertionError("example");\u001b[0m
+                2026-12-12T14:19:32.1428175Z shell: /usr/bin/bash -e {0}
+                2026-12-12T14:19:32.1429000Z env:
+                2026-12-12T14:19:32.1429100Z   FAILURE_NOTE: AssertionError
+                2026-12-12T14:19:32.1429251Z ##[endgroup]
+                2026-12-12T14:19:35.5721210Z Error: Process completed with exit code 1.
+                """;
+
+        LogClassifier.Classification classification = LogClassifier.classify("test-failure", log);
+
+        assertEquals("unknown", classification.kind());
+        assertFalse(classification.evidenceLines().contains("AssertionError"));
+    }
+
+    @Test
+    void preservesActualOutputAfterTheTimestampedScriptEcho() {
+        String log = "Runner setup information\n".repeat(150) + """
+                2026-12-12T14:19:31.2584324Z ##[group]Run ./deploy.sh
+                2026-12-12T14:19:31.2588228Z \u001b[36;1m  echo 'Required deployment secret DEMO_TOKEN is missing'\u001b[0m
+                2026-12-12T14:19:31.3402398Z shell: /usr/bin/bash -e {0}
+                2026-12-12T14:19:31.3404118Z ##[endgroup]
+                2026-12-12T14:19:31.3730000Z ##[group]Deployment output
+                2026-12-12T14:19:31.3752823Z Required deployment secret DEMO_TOKEN is missing
+                2026-12-12T14:19:31.3760000Z ##[endgroup]
+                """;
+
+        SavedLogFailureSource source = new SavedLogFailureSource(Map.of("deploy", log));
+        FailureEvent event = source.load("owner/repo", "run-1", "deploy");
+
+        assertEquals("missing_secret", event.kind());
+        assertTrue(event.evidence().contains("Z Required deployment secret DEMO_TOKEN is missing"));
+        assertFalse(event.evidence().contains("echo "));
+    }
+
+    @Test
     void githubSourceSelectsFailedJobAndMasksTokens() {
         GitHubActionsClient fakeClient = new GitHubActionsClient() {
             @Override

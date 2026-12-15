@@ -24,6 +24,10 @@ public final class LogClassifier {
     public record Classification(String kind, String stage, boolean knownFlaky, String evidenceLines) {
     }
 
+    private static final Pattern LOG_TIMESTAMP = Pattern.compile(
+            "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z ");
+    private static final Pattern TERMINAL_ESCAPE = Pattern.compile("\\x1b\\[[0-?]*[ -/]*[@-~]");
+
     private static final Pattern COMPILE_ERROR_LINE = Pattern.compile(
             "(?im)(?:^\\S+\\.java:\\d+: error:|COMPILATION ERROR|cannot find symbol|incompatible types)");
 
@@ -59,7 +63,8 @@ public final class LogClassifier {
 
     /**
      * Extracts actual runner output by stripping echoed GitHub Actions {@code Run ...}
-     * script headers up to and including the {@code shell:} line.
+     * script headers. Raw logs wrap the echoed script, shell, and environment in a
+     * GitHub Actions group. Copied excerpts may only include the plain script header.
      *
      * @param rawLog raw job or step log
      * @return runner output excluding echoed script lines
@@ -72,26 +77,38 @@ public final class LogClassifier {
         String[] lines = normalized.split("\n", -1);
         List<String> output = new ArrayList<>();
         boolean inEchoedScript = false;
+        boolean inEchoedGroup = false;
 
         for (String line : lines) {
-            String trimmed = line.stripLeading();
-            if (line.startsWith("Run ")) {
+            String printable = TERMINAL_ESCAPE.matcher(line).replaceAll("");
+            String content = LOG_TIMESTAMP.matcher(printable).replaceFirst("");
+            if (inEchoedGroup) {
+                inEchoedGroup = !content.equals("##[endgroup]");
+                continue;
+            }
+            if (content.startsWith("##[group]Run ")) {
+                inEchoedGroup = true;
+                inEchoedScript = false;
+                continue;
+            }
+            if (content.startsWith("Run ")) {
                 inEchoedScript = true;
                 continue;
             }
             if (inEchoedScript) {
+                String trimmed = content.stripLeading();
                 if (trimmed.startsWith("shell:") || trimmed.startsWith("env:")) {
                     if (trimmed.startsWith("shell:")) {
                         inEchoedScript = false;
                     }
                     continue;
                 }
-                if (line.startsWith("  ")) {
+                if (content.startsWith("  ")) {
                     continue;
                 }
                 inEchoedScript = false;
             }
-            output.add(line);
+            output.add(printable);
         }
         return String.join("\n", output).strip();
     }

@@ -32,6 +32,6 @@ The interface between lanes stays simple: **Aryan's adapter creates a `FailureEv
 - Both teammates own end-to-end testing (D2), rubric mapping, documentation review, and demo/viva preparation (D3). Hanzila explains the language and diagnosis path; Aryan explains telemetry, concurrency, and controlled actions. Both should understand the full event-to-action flow.
 - The existing Assignment 2 rules and fifteen examples remain shared acceptance fixtures. The final ANTLR engine must pass them unchanged unless both teammates approve and document a rule-language revision.
 
-## Current parallel work
+## Final delivery
 
-Aryan owns B3 immutable telemetry and the separate B4 run-state repository. Hanzila's B4 rule collection has an open PR. B5, B6, B7, and D1 have draft PRs, and the C3 branch was pushed after its local Ollama verification. Peer review and merge proceed B4 → B5 → B6 → B7 → C3 → D1. The [handoff](handoff/README.md) records the branch baselines and walks Aryan through review, live ingestion, controlled actions, and final evidence. The [CEP evidence map](handoff/CEP_EVIDENCE.md) also identifies the remaining shared work and Aryan's second D1 report.
+Both implementation tracks and both D1 bug reports are merged through PR #16. Hanzila can present the policy language, recursive diagnosis, and local advice. Aryan can present telemetry, concurrent processing, and the guarded executor. Rehearse together using the [demo runbook](handoff/DEMO.md) and record the final commit and results in the [CEP evidence map](handoff/CEP_EVIDENCE.md).
