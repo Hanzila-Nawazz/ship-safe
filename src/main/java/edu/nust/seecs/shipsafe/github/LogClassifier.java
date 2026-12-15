@@ -3,6 +3,7 @@ package edu.nust.seecs.shipsafe.github;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -110,37 +111,53 @@ public final class LogClassifier {
         if (runnerOutput.isBlank()) {
             return new Classification("unknown", defaultStage, false, "");
         }
-        if (MISSING_SECRET_LINE.matcher(runnerOutput).find()) {
-            return new Classification("missing_secret", "deploy", false, runnerOutput);
+        Matcher match = MISSING_SECRET_LINE.matcher(runnerOutput);
+        if (match.find()) {
+            return new Classification("missing_secret", "deploy", false, prioritizeEvidence(runnerOutput, match));
         }
-        if (VULNERABILITY_LINE.matcher(runnerOutput).find()) {
-            return new Classification("dependency_vulnerability", "security", false, runnerOutput);
+        if (match.usePattern(VULNERABILITY_LINE).reset().find()) {
+            return new Classification("dependency_vulnerability", "security", false, prioritizeEvidence(runnerOutput, match));
         }
-        if (PERMISSION_DENIED_LINE.matcher(runnerOutput).find()) {
-            return new Classification("permission_denied", defaultStage, false, runnerOutput);
+        if (match.usePattern(PERMISSION_DENIED_LINE).reset().find()) {
+            return new Classification("permission_denied", defaultStage, false, prioritizeEvidence(runnerOutput, match));
         }
-        if (HEALTH_CHECK_LINE.matcher(runnerOutput).find()) {
-            return new Classification("health_check_failure", "deploy", false, runnerOutput);
+        if (match.usePattern(HEALTH_CHECK_LINE).reset().find()) {
+            return new Classification("health_check_failure", "deploy", false, prioritizeEvidence(runnerOutput, match));
         }
-        if (NETWORK_TIMEOUT_LINE.matcher(runnerOutput).find()) {
-            return new Classification("network_timeout", defaultStage, false, runnerOutput);
+        if (match.usePattern(NETWORK_TIMEOUT_LINE).reset().find()) {
+            return new Classification("network_timeout", defaultStage, false, prioritizeEvidence(runnerOutput, match));
         }
-        if (RATE_LIMIT_LINE.matcher(runnerOutput).find()) {
-            return new Classification("api_rate_limit", defaultStage, false, runnerOutput);
+        if (match.usePattern(RATE_LIMIT_LINE).reset().find()) {
+            return new Classification("api_rate_limit", defaultStage, false, prioritizeEvidence(runnerOutput, match));
         }
-        if (FLAKY_MARKER_LINE.matcher(runnerOutput).find()) {
-            return new Classification("flaky_test", "test", true, runnerOutput);
+        if (match.usePattern(FLAKY_MARKER_LINE).reset().find()) {
+            return new Classification("flaky_test", "test", true, prioritizeEvidence(runnerOutput, match));
         }
-        if (FORMAT_VIOLATION_LINE.matcher(runnerOutput).find()) {
-            return new Classification("format_violation", "build", false, runnerOutput);
+        if (match.usePattern(FORMAT_VIOLATION_LINE).reset().find()) {
+            return new Classification("format_violation", "build", false, prioritizeEvidence(runnerOutput, match));
         }
-        if (COMPILE_ERROR_LINE.matcher(runnerOutput).find()) {
-            return new Classification("compilation_error", "build", false, runnerOutput);
+        if (match.usePattern(COMPILE_ERROR_LINE).reset().find()) {
+            return new Classification("compilation_error", "build", false, prioritizeEvidence(runnerOutput, match));
         }
-        if (TEST_FAILURE_LINE.matcher(runnerOutput).find()) {
-            return new Classification("test_failure", "test", false, runnerOutput);
+        if (match.usePattern(TEST_FAILURE_LINE).reset().find()) {
+            return new Classification("test_failure", "test", false, prioritizeEvidence(runnerOutput, match));
         }
         return new Classification("unknown", defaultStage, false, runnerOutput);
+    }
+
+    private static String prioritizeEvidence(String runnerOutput, Matcher match) {
+        int start = runnerOutput.lastIndexOf('\n', match.start() - 1) + 1;
+        if (start == 0) {
+            return runnerOutput;
+        }
+        int end = runnerOutput.indexOf('\n', match.end());
+        if (end < 0) {
+            end = runnerOutput.length();
+        }
+
+        // The excerpt is bounded, so put the diagnostic before any long setup output.
+        String diagnostic = runnerOutput.substring(start, end);
+        return diagnostic + "\n" + runnerOutput.substring(0, start) + runnerOutput.substring(end);
     }
 
     private static String inferStage(String jobHint) {
