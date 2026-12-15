@@ -1,52 +1,73 @@
 # ShipSafe demo runbook
 
-The policy and diagnosis demo can run from the D1 branch and includes the pushed B4–B7 and C3 code. The live GitHub integration and follow-up section supplies acceptance scenarios for D2. It becomes runnable after the operations components and final CLI are integrated.
+Use the same reviewed commit for the build, rehearsal, and submission evidence. The live GitHub command reads failed jobs and prints policy decisions. The offline demo uses stand-ins for GitHub writes so retries and repairs are repeatable.
 
-## 1. Run the clean policy and diagnosis suite
+## 1. Build and run the tests
 
-Use JDK 17 or newer and run from the repository root on `bugfix/policy-diagnosis-depth` at `9c4dbc5` or a later branch that contains it. Cache the Maven dependencies first if you want to disconnect from the internet during the demo.
+Use JDK 17 or newer and run from the repository root. The first run downloads Maven dependencies.
 
 ```powershell
 git rev-parse --short HEAD
 $env:SHIPSAFE_RUN_LIVE_ADVICE = 'false'
 $env:SHIPSAFE_RUN_OLLAMA_ADVICE = 'false'
-.\mvnw.cmd -DargLine=-ea clean test
+.\mvnw.cmd -B -DargLine=-ea clean verify
+.\mvnw.cmd -B dependency:build-classpath '-DincludeScope=runtime' '-Dmdep.outputFile=target/runtime-classpath.txt'
+$runtimeDependencies = (Get-Content -Raw target/runtime-classpath.txt).Trim()
+$shipSafeClassPath = "target/classes;$runtimeDependencies"
 ```
 
-The handoff baseline passes **40 tests**, with **2 opt-in model checks skipped**. The Surefire summary may report 42 tests total including those skips. With dependencies already cached, add Maven's `-o` flag for an offline run. The routine tests use saved inputs, a stand-in model, and local HTTP servers.
+The final-polish checks pass **73 tests** with **2 optional model smoke tests skipped**. Maven reports 75 total. The offline suite uses saved inputs, a stand-in model, and local HTTP servers.
 
-## 2. Show what those tests prove
-
-Run the focused checks below to keep the demo short, or show their results from the clean suite. The tests assert the expected results. The current CLI prints a bootstrap summary, so use the tests and linked source to demonstrate these components until D2 integrates them.
-
-| Show | Focused selector for `-Dtest` | Expected result |
-| --- | --- | --- |
-| Rule collection | `RuleSetTest` | The collection retains file order, rejects invalid entries, and protects the stored list. |
-| Successful parsing and error recovery | `DslParserTest` | All ten rules load. The malformed rule returns a line and column, and the next valid policy parses. |
-| A rule decision | `DslRuleEngineTest` | The fifteen [baseline cases](../../src/policy/policy_examples.tsv) pass. A network timeout with one prior retry requests a retry after 30 seconds. At two prior retries it escalates. |
-| Upstream diagnosis | `WorkflowGraphTest` | Starting from skipped `deploy` traces through `test` to failed `build`. A short route can reveal a candidate when a long route hits the limit. |
-| Advice on escalation | `IncidentAdviserTest` | The advice quotes captured evidence and B6's escalation stays in force, including when the provider is unavailable. |
-
-For example, the parser and evaluator can be demonstrated together:
+## 2. Run the repeatable CLI demo
 
 ```powershell
-.\mvnw.cmd -DargLine=-ea '-Dtest=DslParserTest,DslRuleEngineTest' test
+java -ea -cp $shipSafeClassPath edu.nust.seecs.shipsafe.ShipSafe
+java -ea -cp $shipSafeClassPath edu.nust.seecs.shipsafe.ShipSafe --demo
 ```
 
-Show the [D1 baseline assertion and passing result](../evidence/D1_DIAGNOSIS_DEPTH_BUG.md) side by side. Follow the reproduction steps in a separate checkout if presenting the failure live.
+The first command reports ten policy rules. The demo processes four incidents and skips one duplicate. Expect two escalations, a retry that resolves on attempt two, and an allowlisted repair proposal. The displayed repair URL belongs to the offline simulation. [Operations design](../architecture/B8_OPERATIONS_DESIGN.md)
 
-## 3. Show real local AI advice
+## 3. Read real GitHub Actions failures
 
-With the downloaded `qwen2.5:1.5b` model and local-only Ollama running, follow the [C3 setup](../architecture/C3_INCIDENT_ADVICE.md#run-the-demo-with-a-local-model). The test sends a synthetic Java version mismatch and displays `DEFAULT / escalate`, a possible cause, a next check, a quote, and uncertainty. Read the advice against the excerpt. The exact wording may vary. The [recorded C3 output](../architecture/C3_INCIDENT_ADVICE.md#local-model-evidence) is a reference.
+Use a GitHub token with read access to the demo repository and its Actions runs. Run these commands in the same PowerShell session as step 1. The prompt hides the token.
 
-## 4. Rehearse the integrated demo after C1, B8, and C2
+```powershell
+$secret = Read-Host 'GitHub token' -AsSecureString
+$env:GITHUB_TOKEN = [pscredential]::new('github', $secret).GetNetworkCredential().Password
+Remove-Variable secret
+try {
+    foreach ($job in @('150665448492', '150665448812', '150665448949')) {
+        java -ea -cp $shipSafeClassPath edu.nust.seecs.shipsafe.ShipSafe --github Hanzila-Nawazz/ship-safe-failure-demo 48984716873 $job
+    }
+} finally {
+    Remove-Item Env:GITHUB_TOKEN
+}
+```
 
-| Scenario | What the audience should see | Evidence to capture |
+| Job | Matched rule and decision | Expected evidence |
 | --- | --- | --- |
-| C1 read-only run | ShipSafe fetches the compiler log from GitHub, identifies `compilation_error`, and shows `COMPILATION_ERROR` with a suggestion. | Run and job links, sanitized evidence, and terminal decision. |
-| B7 live diagnosis | A skipped dependent job has a failed upstream prerequisite, and ShipSafe explains that path. | Workflow definition, job outcomes, and candidate path. |
-| B8 concurrent events | Multiple events are handled and duplicate delivery yields one allowed action for the same run and action key. | Repeatable tests and the synchronization explanation. |
-| C2 controlled retry and repair | An eligible retry is bounded, a repair proposal is validated on its branch, and ShipSafe records the follow-up result. | Attempt counts, audit entries, repair PR, validation output, and following run. |
-| Escalation and C3 | An unknown or complex failure reaches a developer with sanitized evidence. Advice can help explain it while the policy decision remains authoritative. | The escalation reason, any advice, and the final recorded outcome. |
+| [compile-failure](https://github.com/Hanzila-Nawazz/ship-safe-failure-demo/actions/runs/48984716873/job/150665448492) | `COMPILATION_ERROR` suggests a developer check | `Broken.java:2: error: incompatible types` |
+| [missing-deploy-setting](https://github.com/Hanzila-Nawazz/ship-safe-failure-demo/actions/runs/48984716873/job/150665448812) | `MISSING_SECRET` escalates | The runner reports a missing deployment secret by name. |
+| [test-failure](https://github.com/Hanzila-Nawazz/ship-safe-failure-demo/actions/runs/48984716873/job/150665448949) | `ORDINARY_TEST_FAILURE` suggests reproducing the test | `java.lang.AssertionError: Expected 5 but was 4` |
 
-Use the [saved GitHub demo logs](../../src/test/resources/github-actions/demo-failures/README.md) as a reproducible fallback and label that path as fixture-based. For the live demonstration, record the actual run IDs and test the final supported command from a clean checkout before rehearsing.
+Use the [saved GitHub excerpts](../../src/test/resources/github-actions/demo-failures/README.md) as a fallback if GitHub or the run logs are unavailable. `--github` only reads the job and evaluates its policy. A live retry or repair PR and subsequent workflow would need a separate controlled exercise.
+
+## 4. Show the course requirements
+
+Run the focused tests from the repository root using `.\mvnw.cmd -DargLine=-ea -Dtest=ClassName test`.
+
+| Show | Test class | Expected result |
+| --- | --- | --- |
+| Rule collection | `RuleSetTest` | The collection retains file order, rejects invalid entries, and protects its stored list. |
+| ANTLR parsing and error recovery | `DslParserTest` | Ten rules load. A malformed rule returns a line and column, and a corrected policy parses. |
+| DSL evaluation | `DslRuleEngineTest` | All fifteen [baseline cases](../../src/policy/policy_examples.tsv) pass. The policy requests a 30-second retry for a network timeout within its limit. |
+| Upstream diagnosis | `WorkflowGraphTest` | A skipped deployment traces through its prerequisites to a failed build. Cycles and the depth limit terminate the search. |
+| Concurrent actions and repair follow-up | `ConcurrentIncidentProcessingTest`, `RepairFollowUpTest` | Workers suppress duplicate actions. The local HTTP test confirms the executor follows the workflow for the manually merged repair. |
+
+Show the failing assertions and passing regressions in the [diagnosis depth report](../evidence/D1_DIAGNOSIS_DEPTH_BUG.md) and [duplicate action report](../evidence/D1_DOUBLE_CLAIM_BUG.md). Use a separate checkout to reproduce each baseline.
+
+## 5. Show local AI advice
+
+Use the installed `qwen2.5:1.5b` model and the [C3 Ollama setup](../architecture/C3_INCIDENT_ADVICE.md#run-the-demo-with-a-local-model). The focused smoke test sends a synthetic Java version mismatch. Show `DEFAULT / escalate`, the suggested cause and next check, the evidence quote, and the uncertainty. The policy decision still controls the action.
+
+For submission, record the rehearsed commit, test count, demo run and job links, and which sections each teammate will present. [CEP evidence map](CEP_EVIDENCE.md)

@@ -67,111 +67,117 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 
 ### B3. Build immutable telemetry and decision values
 
-- [ ] Implement event, log excerpt, and decision value objects with validation and defensive copies of mutable inputs/outputs.
-- [ ] Keep raw log excerpts bounded and remove or mask secret values before storing or showing them.
-- [ ] Test that callers cannot alter an event or decision after construction.
+**Status:** Merged in [PR #10](https://github.com/Hanzila-Nawazz/ship-safe/pull/10). Tests cover immutable telemetry, bounded excerpts, secret masking, and oversized lines.
+
+- [x] Implement event, log excerpt, and decision value objects with validation and defensive copies of mutable inputs/outputs.
+- [x] Keep raw log excerpts bounded and remove or mask secret values before storing or showing them.
+- [x] Test that callers cannot alter an event or decision after construction.
 - **Review gate:** Immutability and no representation exposure are demonstrated by tests.
 
 ### B4. Build the rule/run-state ADTs
 
-**Status:** Hanzila's rule collection and tests have an open PR from `feature/policy-rule-adt`. Aryan owns the separate run-state repository. Keep the overall B4 boxes open until both ADTs meet the review gate.
+**Status:** The rule collection and run-state repository merged in [PR #3](https://github.com/Hanzila-Nawazz/ship-safe/pull/3) and [PR #11](https://github.com/Hanzila-Nawazz/ship-safe/pull/11). See the [rule collection](architecture/B4_RULE_COLLECTION.md) and [run-state design](architecture/B8_OPERATIONS_DESIGN.md#2-b4--run-state-repository-adt).
 
-- [ ] Implement the rule collection and run-state repository as focused ADTs. Document each abstraction function (AF) and representation invariant (RI).
-- [ ] Add a private `checkRep()` to each applicable ADT and call `assert checkRep()` at the start and end of its public methods as the CEP requires.
-- [ ] Test invalid states, ownership of collections, and attempted external mutation.
+- [x] Implement the rule collection and run-state repository as focused ADTs. Document each abstraction function (AF) and representation invariant (RI).
+- [x] Add a private `checkRep()` to each applicable ADT and call `assert checkRep()` at the start and end of its public methods as the CEP requires.
+- [x] Test invalid states, ownership of collections, and attempted external mutation.
 - **Review gate:** AF/RI are understandable, assertions pass, and white-box tests show no rep exposure.
 
 ### B5. Parse the Assignment 2 language with ANTLR
 
-**Status:** Implemented on `feature/policy-antlr-parser` with a draft PR based on B4. All ten submitted rules parse, malformed input yields line and column diagnostics, and the clean build passed 15 tests with assertions enabled. See [B5 parser evidence](architecture/B5_ANTLR_PARSER.md). Peer review and merge are pending.
+**Status:** Merged in [PR #4](https://github.com/Hanzila-Nawazz/ship-safe/pull/4). The parser reads ten rules and gives line and column diagnostics for invalid policy text. See the [parser evidence](architecture/B5_ANTLR_PARSER.md).
 
-- [ ] Turn the accepted A1 syntax into a `.g4` grammar without changing the meaning of the ten submitted rules.
-- [ ] Build typed AST nodes using a custom ANTLR visitor. Return useful line/column errors for bad syntax without crashing the main application.
-- [ ] Parse all ten rules and test malformed rules and boundary expressions.
+- [x] Turn the accepted A1 syntax into a `.g4` grammar without changing the meaning of the ten submitted rules.
+- [x] Build typed AST nodes using a custom ANTLR visitor. Return useful line/column errors for bad syntax without crashing the main application.
+- [x] Parse all ten rules and test malformed rules and boundary expressions.
 - **Review gate:** The original Assignment 2 file parses into inspectable AST objects; bad input produces controlled diagnostics.
 
 ### B6. Execute rules against events
 
-**Status:** Implemented and tested on `feature/policy-rule-engine`, based on B5. Hanzila reviewed the milestone, pushed the branch, and opened a draft PR. All 15 baseline examples pass through the real parser and evaluator. The clean build passed 21 tests with assertions enabled. See [B6 test evidence](architecture/B6_TEST_PLAN.md). Peer review and merge are pending.
+**Status:** Merged in [PR #5](https://github.com/Hanzila-Nawazz/ship-safe/pull/5). All fifteen baseline examples pass through the actual parser and evaluator. See the [test evidence](architecture/B6_TEST_PLAN.md).
 
-- [ ] Evaluate AST conditions against structured telemetry; select a deterministic winning rule; produce a decision containing the matched rule and evidence.
-- [ ] Enforce retry limits and a safe default escalation when nothing matches. Keep evaluation separate from side effects.
-- [ ] Test each rule with matching and non-matching events, including numeric boundaries and overlapping conditions.
+- [x] Evaluate AST conditions against structured telemetry; select a deterministic winning rule; produce a decision containing the matched rule and evidence.
+- [x] Enforce retry limits and a safe default escalation when nothing matches. Keep evaluation separate from side effects.
+- [x] Test each rule with matching and non-matching events, including numeric boundaries and overlapping conditions.
 - **Review gate:** All Assignment 2 examples produce their expected decisions through the real parser and evaluator.
 
 ### B7. Trace the root cause recursively
 
-**Status:** Implemented and tested on `feature/policy-root-cause`, with a draft PR based on B6. The B7 clean build passed 30 tests with assertions enabled. See the [B7 design and tests](architecture/B7_ROOT_CAUSE_PLAN.md).
+**Status:** Merged in [PR #6](https://github.com/Hanzila-Nawazz/ship-safe/pull/6). The [graph tests](architecture/B7_ROOT_CAUSE_PLAN.md) demonstrate recursive diagnosis with bounded depth. The demo presents this through focused tests.
 
-- [ ] Model workflow jobs, their outcomes, and their dependencies. Recursively trace upstream failures and explain the candidate paths.
-- [ ] Define stopping conditions and track visited jobs so that missing data, repeated prerequisites, cycles, and excessive depth are handled safely.
-- [ ] Test a single failure, a chain, branching and shared dependencies, missing records, and a cycle.
+- [x] Model workflow jobs, their outcomes, and their dependencies. Recursively trace upstream failures and explain the candidate paths.
+- [x] Define stopping conditions and track visited jobs so that missing data, repeated prerequisites, cycles, and excessive depth are handled safely.
+- [x] Test a single failure, a chain, branching and shared dependencies, missing records, and a cycle.
 - **Review gate:** The search returns defensible candidates, reports uncertainty, and terminates safely.
 
 ### B8. Process simultaneous events safely
 
-- [ ] Feed saved/simulated telemetry through multiple Java workers and a thread-safe queue.
-- [ ] Protect shared run state with a documented synchronization strategy; avoid duplicate actions on the same run.
-- [ ] Stress-test concurrent updates and explain why the shared state has no data race.
+**Status:** Merged in [PR #12](https://github.com/Hanzila-Nawazz/ship-safe/pull/12). Tests and the offline CLI demonstrate concurrent processing and duplicate suppression. See the [synchronization strategy](architecture/B8_OPERATIONS_DESIGN.md#3-b8--concurrent-workers-and-shared-state-protection).
+
+- [x] Feed saved/simulated telemetry through multiple Java workers and a thread-safe queue.
+- [x] Protect shared run state with a documented synchronization strategy; avoid duplicate actions on the same run.
+- [x] Stress-test concurrent updates and explain why the shared state has no data race.
 - **Review gate:** Repeatable concurrent tests preserve correct counts/decisions and produce no duplicate repair or retry action.
 
 ## Part C — Real integration and agent behavior
 
 ### C1. Ingest GitHub Actions failures
 
-**Status:** Three real runner excerpts from deliberately triggered failures are saved as [test fixtures](../src/test/resources/github-actions/demo-failures/README.md). Live ingestion and automated recognition are pending.
+**Status:** Merged in [PR #13](https://github.com/Hanzila-Nawazz/ship-safe/pull/13). The read-only CLI check covers the three real demo jobs, including the actual runner diagnostics. See the [demo steps](handoff/DEMO.md#3-read-real-github-actions-failures).
 
-- [ ] Read run/job status and log excerpts through a GitHub Actions adapter; normalize recognizable failures into the event fields from A1.
-- [ ] Keep saved fixture logs for offline tests and demonstrations. Handle missing access, incomplete logs, and unrecognized failures by escalating with evidence.
+- [x] Read run/job status and log excerpts through a GitHub Actions adapter; normalize recognizable failures into the event fields from A1.
+- [x] Keep saved fixture logs for offline tests and demonstrations. Handle missing access, incomplete logs, and unrecognized failures by escalating with evidence.
 - **Review gate:** At least one real or recorded GitHub Actions failure travels from log input to a structured event and a rule decision.
 
 ### C2. Carry out bounded actions and verify outcomes
 
-- [ ] Implement retry for eligible transient failures with attempt limits and an audit record.
-- [ ] Implement one deterministic, allowlisted formatter/import-order fixer on a repair branch; run validation before opening a PR. A merged PR triggers the normal deployment workflow.
+**Status:** The guarded executor and repair follow-up merged in [PR #14](https://github.com/Hanzila-Nawazz/ship-safe/pull/14). The offline demo and local HTTP tests cover retry, validation, and follow-up. A controlled live GitHub write and follow-up run still need demonstration.
+
+- [x] Implement retry for eligible transient failures with attempt limits and an audit record.
+- [x] Implement one deterministic, allowlisted formatter/import-order fixer on a repair branch; run validation before opening a PR. A merged PR triggers the normal deployment workflow.
 - [ ] Observe the next run and mark the incident resolved or escalated. Never auto-apply a speculative code change or expose a secret.
 - **Review gate:** Demo a retry, a validated repair PR, and an escalation. Each action is traceable to a rule and its evidence.
 
 ### C3. Add AI-assisted recommendations for complex cases
 
-**Status:** Implemented and verified with the installed Ollama model on `feature/policy-ai-advice`. The Maven suite passed 40 tests with assertions enabled, including the local model smoke test. The hosted OpenAI check was skipped. The branch was pushed at `3600a36` and awaits peer review. See the [C3 evidence](architecture/C3_INCIDENT_ADVICE.md#local-model-evidence).
+**Status:** Merged in [PR #7](https://github.com/Hanzila-Nawazz/ship-safe/pull/7). The local Ollama smoke test demonstrates evidence-linked advice on a synthetic escalation. The policy decision stays authoritative. See the [recorded result](architecture/C3_INCIDENT_ADVICE.md#local-model-evidence).
 
-- [ ] Use a narrowly scoped model adapter to draft a possible cause and developer-facing fix suggestion from sanitized evidence; keep the DSL decision and safety boundary authoritative.
-- [ ] Record uncertainty and evidence; never let a model response directly execute a repository change.
-- [ ] Test the adapter with a fake response and demonstrate it with the configured local model.
+- [x] Use a narrowly scoped model adapter to draft a possible cause and developer-facing fix suggestion from sanitized evidence; keep the DSL decision and safety boundary authoritative.
+- [x] Record uncertainty and evidence; never let a model response directly execute a repository change.
+- [x] Test the adapter with a fake response and demonstrate it with the configured local model.
 - **Review gate:** A complex failure receives a useful, evidence-linked recommendation, while an unsafe suggestion cannot become an automatic action.
 
 ## Part D — Evidence, teamwork, and final delivery
 
 ### D1. Complete the required bug-fix sprint
 
-**Status:** Hanzila pushed `bugfix/policy-diagnosis-depth` at `9c4dbc5` and opened a draft PR. The [first bug report](evidence/D1_DIAGNOSIS_DEPTH_BUG.md) includes the failing assertion, diagnosis, fix, and passing regression. Review and Aryan's second report are pending.
+**Status:** Both bug reports are merged. [PR #8](https://github.com/Hanzila-Nawazz/ship-safe/pull/8) fixed a [diagnosis depth error](evidence/D1_DIAGNOSIS_DEPTH_BUG.md). [PR #15](https://github.com/Hanzila-Nawazz/ship-safe/pull/15) fixed [duplicate action handling](evidence/D1_DOUBLE_CLAIM_BUG.md).
 
-- [ ] Identify two non-trivial baseline bugs found during development. For each, preserve the failing input/test, runtime assertion or diagnostic, localization reasoning, code fix, and passing regression test.
+- [x] Identify two non-trivial baseline bugs found during development. For each, preserve the failing input/test, runtime assertion or diagnostic, localization reasoning, code fix, and passing regression test.
 - **Review gate:** Two short bug logs let a reviewer reproduce the problem and verify the fix.
 
 ### D2. Integrate and test end to end
 
-**Status:** A [policy and diagnosis runbook](handoff/DEMO.md) is ready and the current clean suite passed. Full integration and the final CLI demo remain pending.
+**Status:** The CLI and integration tests merged in [PR #16](https://github.com/Hanzila-Nawazz/ship-safe/pull/16). The clean build, offline operation flow, and live read-only path are covered in the [demo runbook](handoff/DEMO.md).
 
-- [ ] Test log/event ingestion → parsing → AST evaluation → action → follow-up state, including invalid DSL, unknown log, failed repair validation, and repeated concurrent events.
+- [x] Test log/event ingestion → parsing → AST evaluation → action → follow-up state, including invalid DSL, unknown log, failed repair validation, and repeated concurrent events.
 - [ ] Run the complete automated test suite and a clean offline demo. Check that public Javadocs, assertions, and safe defaults remain consistent.
 - **Review gate:** Core scenarios work from a clean checkout and failure cases end in a controlled escalation.
 
 ### D3. Prepare grading evidence and presentation
 
-**Status:** The [CEP evidence map](handoff/CEP_EVIDENCE.md) links the current code, tests, and design evidence to the rubric. The [handoff](handoff/README.md) lists remaining verification and review steps. Final evidence, integrated demo rehearsal, and viva preparation remain shared work.
+**Status:** The [CEP evidence map](handoff/CEP_EVIDENCE.md) and [demo runbook](handoff/DEMO.md) are ready for the joint rehearsal. Record the final submitted commit and demo evidence after review.
 
-- [ ] Maintain `feature/*` and `bugfix/*` branches, atomic commits, merged PRs, and documented peer reviews throughout implementation.
-- [ ] Write a concise CEP mapping that links each rubric requirement to its code, tests, diagrams, or Git evidence. Prepare architecture and user documentation.
+- [x] Maintain `feature/*` and `bugfix/*` branches, atomic commits, merged PRs, and documented peer reviews throughout implementation.
+- [x] Write a concise CEP mapping that links each rubric requirement to its code, tests, diagrams, or Git evidence. Prepare architecture and user documentation.
 - [ ] Rehearse a live demo: ten DSL rules, syntax-error recovery, recursive diagnosis, simultaneous events, safe repair PR, and complex-case escalation. Prepare each teammate to explain their own work in the viva.
 - **Final review gate:** Every CEP checkpoint has inspectable evidence, the demo is reproducible, and the team can explain both design choices and limitations.
 
 ## Progress
 
 - [x] Part A approved and Assignment 2 submitted
-- [ ] Part B approved
-- [ ] Part C approved
+- [x] Part B implemented, reviewed, and merged
+- [ ] Part C final demo complete
 - [ ] Part D approved and final project ready
 
-**Current policy review order: B4 → B5 → B6 → B7 → C3 → D1.** Assignment 2, B1, and B2 are complete. Hanzila's implementation and first bug report are pushed for peer review. His policy demo and grading handoff are documented. Aryan's next product checkpoint is C1 reading a failed GitHub Actions job and displaying its decision. Both teammates still own the final integration and delivery checks.
+The core milestone PRs are merged through PR #16. Final work is the shared rehearsal, a controlled live write demonstration if included in the submission, and the final evidence record.

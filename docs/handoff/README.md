@@ -1,6 +1,6 @@
 # ShipSafe handoff for Aryan
 
-Start with the policy PRs, then build the telemetry and execution path. Use the [CEP evidence map](CEP_EVIDENCE.md) while reviewing and the [demo runbook](DEMO.md) when verifying a release. The [project checklist](../PROJECT_CHECKLIST.md) tracks milestone closure.
+The core PRs through #16 have merged. The steps and test counts below record the original handoff and remain available as review history. For the current workflow, use the [demo runbook](DEMO.md), [project checklist](../PROJECT_CHECKLIST.md), and [CEP evidence map](CEP_EVIDENCE.md).
 
 ## 1. Confirm the starting point
 

@@ -46,20 +46,8 @@ We are building a secure deployment incident agent for the SE314 semester projec
 
 ## Current state
 
-- Assignment 2 (A1–A3) was completed and submitted, as confirmed by Hanzila. The report, upload ZIP, and report-builder script were removed from this local directory after submission.
-- The ten DSL rules and fifteen examples remain as fixtures for the full project.
-- B1 is complete: Aryan ran the bootstrap from a fresh Windows/JDK 17 clone, verified its test, CLI, and Assignment 2 checker, and approved PR #1. Hanzila merged PR #1 into `main` on 2026-12-12.
-- The full CEP agent, live GitHub integration, and concurrent workers are later milestones.
-- B2 shared contracts and architecture notes merged into `main` through PR #2 at `d03052d` on 2026-12-12.
-- Aryan owns B3 immutable telemetry and the B4 run-state repository. Hanzila's B4 rule collection has an open PR.
-- B5 is in a draft PR based on B4. Hanzila reviewed B6 locally, pushed it, and opened a draft PR based on B5. Peer review and merge are pending.
-- B7 has a draft PR based on B6. C3 passed the local Ollama check and was pushed. Hanzila's first D1 bug report and fix are in a draft PR. Three GitHub Actions runner excerpts are available for C1.
-- The handoff records what Aryan can review now and what the team still needs to verify for final delivery.
+Assignment 2 was submitted. Its ten rules and fifteen examples remain the baseline for the ANTLR parser and evaluator. The core project and both bug fixes are merged through PR #16. See the [project checklist](PROJECT_CHECKLIST.md) for current milestone status.
 
 ## Run and submission
 
-From `src/policy/`, run `java PolicyExamplesVerifier.java`. It should end with `PASS: 10 valid rules; 15 matching examples.`
-
-## Next work
-
-Follow the [Aryan handoff](handoff/README.md) starting with B4 review. The first live checkpoint is the C1 GitHub compiler failure, and the second D1 report remains with Aryan.
+Use the [demo runbook](handoff/DEMO.md) to build and run the offline demo, read the three live GitHub jobs, and demonstrate local Ollama advice. Use the [CEP evidence map](handoff/CEP_EVIDENCE.md) to prepare the final record and viva.
