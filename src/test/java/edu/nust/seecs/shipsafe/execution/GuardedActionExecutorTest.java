@@ -49,6 +49,7 @@ class GuardedActionExecutorTest {
         };
 
         RunStateRepository repo = new RunStateRepository();
+        AtomicInteger waitedSeconds = new AtomicInteger(0);
         GuardedActionExecutor executor = new GuardedActionExecutor(
                 client,
                 repo,
@@ -57,13 +58,18 @@ class GuardedActionExecutorTest {
                 (r, base, branch, title, body, files) -> "https://github.com/owner/repo/pull/1",
                 Map::of,
                 "main",
-                GuardedActionExecutor.DEFAULT_MAX_RETRIES);
+                GuardedActionExecutor.DEFAULT_MAX_RETRIES,
+                seconds -> {
+                    assertEquals(0, reruns.get(), "Delay must occur before calling rerunFailedJobs");
+                    waitedSeconds.addAndGet(seconds);
+                });
 
         FailureEvent event = new FailureEvent("owner/repo", "run-1", "build", "network_timeout", "build", 0, false, "timeout");
         Decision decision = new Decision("NETWORK_TIMEOUT", new Action.Retry(30), "Transient timeout");
 
         ActionOutcome outcome = executor.execute(event, decision);
         assertEquals(RunStatus.RETRY_REQUESTED, outcome.status());
+        assertEquals(30, waitedSeconds.get());
         assertEquals(1, reruns.get());
 
         ActionOutcome followUp = executor.verifyFollowUp(new RunKey("owner/repo", "run-1"));
@@ -105,7 +111,8 @@ class GuardedActionExecutorTest {
                 (r, base, branch, title, body, files) -> "unused",
                 Map::of,
                 "main",
-                2);
+                2,
+                seconds -> { });
 
         FailureEvent exhausted = new FailureEvent("owner/repo", "run-2", "build", "network_timeout", "build", 2, false, "timeout");
         ActionOutcome capped = executor.execute(exhausted, new Decision("NETWORK_TIMEOUT", new Action.Retry(30), "retry"));
@@ -231,5 +238,80 @@ class GuardedActionExecutorTest {
                 new Decision("JAVA_FORMAT_VIOLATION", new Action.ProposeFix("java_format"), "format"));
         assertEquals(RunStatus.ESCALATED, failedValidation.status());
         assertEquals(0, prsOpened.get());
+    }
+
+    @Test
+    void keepsInProgressFollowUpPendingUntilFinished() {
+        AtomicInteger polls = new AtomicInteger(0);
+        GitHubActionsClient pollingClient = new GitHubActionsClient() {
+            @Override
+            public List<WorkflowJob> listRunJobs(String repository, String runId) {
+                return List.of();
+            }
+
+            @Override
+            public String fetchJobLog(String repository, String jobId) {
+                return "";
+            }
+
+            @Override
+            public void rerunFailedJobs(String repository, String runId) {
+            }
+
+            @Override
+            public String fetchRunConclusion(String repository, String originalRunId) {
+                return polls.incrementAndGet() < 3 ? "in_progress" : "success";
+            }
+        };
+
+        RunStateRepository repo = new RunStateRepository();
+        GuardedActionExecutor executor = new GuardedActionExecutor(
+                pollingClient,
+                repo,
+                Map.of(),
+                proposal -> new FixValidator.ValidationResult(true, "ok"),
+                (r, base, branch, title, body, files) -> "unused",
+                Map::of,
+                "main",
+                2,
+                seconds -> { });
+
+        FailureEvent event = new FailureEvent("owner/repo", "run-77", "build", "network_timeout", "build", 0, false, "timeout");
+        executor.execute(event, new Decision("NETWORK_TIMEOUT", new Action.Retry(30), "retry"));
+
+        ActionOutcome stillPending = executor.verifyFollowUp(new RunKey("owner/repo", "run-77"));
+        assertEquals(RunStatus.RETRY_REQUESTED, stillPending.status());
+        assertEquals(RunStatus.RETRY_REQUESTED, repo.find(new RunKey("owner/repo", "run-77")).orElseThrow().status());
+
+        ActionOutcome resolved = executor.verifyFollowUp(new RunKey("owner/repo", "run-77"), 3, 1);
+        assertEquals(RunStatus.RESOLVED, resolved.status());
+        assertEquals(RunStatus.RESOLVED, repo.find(new RunKey("owner/repo", "run-77")).orElseThrow().status());
+    }
+
+    @Test
+    void javacValidatorCompilesRepairedJavaAndRejectsInvalidCode() {
+        JavaFormatFixer fixer = new JavaFormatFixer();
+        FixProposal validProposal = fixer.prepareFix(
+                new FailureEvent("owner/repo", "run-88", "build", "format_violation", "build", 0, false, "format"),
+                Map.of("demo/Sample.java", """
+                        package demo;
+                        import java.util.List;
+                        import java.io.File;
+                        public class Sample {
+                            List<File> files;  \s
+                        }
+                        """));
+
+        JavacFixValidator validator = new JavacFixValidator();
+        FixValidator.ValidationResult ok = validator.validate(validProposal);
+        assertTrue(ok.passed(), ok.message());
+
+        FixProposal brokenProposal = new FixProposal(
+                "java_format",
+                "broken",
+                Map.of("demo/Broken.java", "package demo; class Broken { int x = \"bad\"; }\n"));
+        FixValidator.ValidationResult bad = validator.validate(brokenProposal);
+        assertFalse(bad.passed());
+        assertTrue(bad.message().contains("javac failed"));
     }
 }
