@@ -1,9 +1,5 @@
 package edu.nust.seecs.shipsafe.advice;
 
-import static edu.nust.seecs.shipsafe.advice.AdviceJson.JSON;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -11,6 +7,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Objects;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import static edu.nust.seecs.shipsafe.advice.AdviceJson.JSON;
 
 /** Connects the advice service to the OpenAI Responses API. */
 public final class OpenAiAdviceProvider implements AdviceProvider {
@@ -28,7 +29,7 @@ public final class OpenAiAdviceProvider implements AdviceProvider {
      * @param apiKey credential supplied by the caller from local configuration
      * @param model model ID enabled for the caller's API project
      * @throws IllegalArgumentException if the key is missing or malformed, or the model is missing
-     * @implNote Postcondition: the client sends requests to the OpenAI Responses endpoint.
+     * @implNote Precondition: API key and model are valid. Postcondition: the configured provider sends requests to its Responses endpoint.
      */
     public OpenAiAdviceProvider(String apiKey, String model) {
         this(HttpClient.newBuilder().connectTimeout(TIMEOUT).build(), RESPONSES, apiKey, model);

@@ -1,12 +1,15 @@
 package edu.nust.seecs.shipsafe.advice;
 
+import edu.nust.seecs.shipsafe.advice.AdviceProvider.Recommendation;
+
+import java.io.IOException;
+import java.util.List;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import edu.nust.seecs.shipsafe.advice.AdviceProvider.Recommendation;
-import java.io.IOException;
-import java.util.List;
 
 /** JSON format shared by the model providers. */
 final class AdviceJson {
@@ -55,7 +58,7 @@ final class AdviceJson {
     }
 
     static Recommendation parse(String content) throws IOException {
-        JsonNode text = JSON.readTree(content);
+        JsonNode text = JSON.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(content);
         if (text == null || !text.isObject() || text.size() != FIELDS.size()) {
             throw new IOException("Advice provider returned an invalid recommendation");
         }
