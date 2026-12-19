@@ -1,4 +1,4 @@
-# Secure Deployment Incident Agent — Project Checklist
+# Secure Deployment Incident Agent - Project Checklist
 
 This is the working plan for the semester project. We will complete **one numbered milestone at a time**. After each milestone, I will explain what changed, show how it was checked, and wait for your review and approval before starting the next one. Check a box only when its review gate is satisfied.
 
@@ -16,7 +16,7 @@ An agent that observes GitHub Actions build/deployment failures, turns logs into
 
 For every milestone, I will provide: **(1)** the files/behavior completed, **(2)** a plain-language explanation, **(3)** test or demonstration evidence, and **(4)** any remaining limitations. You will review and explicitly approve that milestone before we move to the next one. If you request changes, we fix that milestone first.
 
-## Part A — Assignment 2 (first submission)
+## Part A - Assignment 2 (first submission)
 
 ### A1. Fix the language's purpose and vocabulary
 
@@ -45,7 +45,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [x] Check every rule against its sample and review spelling, syntax consistency, and the submission files. A small Java checker was included.
 - **Review gate / submission package:** `.dsl` rules, short README, and examples are understandable and ready for the LMS. Confirm any extra LMS instructions separately before uploading. **Stop here for your Assignment 2 approval.**
 
-## Part B — Core CEP implementation
+## Part B - Core CEP implementation
 
 ### B1. Establish the Java project and repeatable build
 
@@ -119,7 +119,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [x] Stress-test concurrent updates and explain why the shared state has no data race.
 - **Review gate:** Repeatable concurrent tests preserve correct counts/decisions and produce no duplicate repair or retry action.
 
-## Part C — Real integration and agent behavior
+## Part C - Real integration and agent behavior
 
 ### C1. Ingest GitHub Actions failures
 
@@ -147,7 +147,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [x] Test the adapter with a fake response and demonstrate it with the configured local model.
 - **Review gate:** A complex failure receives a useful, evidence-linked recommendation, while an unsafe suggestion cannot become an automatic action.
 
-## Part D — Evidence, teamwork, and final delivery
+## Part D - Evidence, teamwork, and final delivery
 
 ### D1. Complete the required bug-fix sprint
 
@@ -161,7 +161,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 **Status:** The CLI and integration tests merged in [PR #16](https://github.com/Hanzila-Nawazz/ship-safe/pull/16). The clean build, offline operation flow, and live read-only path are covered in the [demo runbook](handoff/DEMO.md).
 
 - [x] Test log/event ingestion → parsing → AST evaluation → action → follow-up state, including invalid DSL, unknown log, failed repair validation, and repeated concurrent events.
-- [ ] Run the complete automated test suite and a clean offline demo. Check that public Javadocs, assertions, and safe defaults remain consistent.
+- [x] Run the complete automated test suite and a clean offline demo. Check that public Javadocs, assertions, and safe defaults remain consistent.
 - **Review gate:** Core scenarios work from a clean checkout and failure cases end in a controlled escalation.
 
 ### D3. Prepare grading evidence and presentation
@@ -169,7 +169,7 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 **Status:** The [CEP evidence map](handoff/CEP_EVIDENCE.md) and [demo runbook](handoff/DEMO.md) are ready for the joint rehearsal. Record the final submitted commit and demo evidence after review.
 
 - [x] Maintain `feature/*` and `bugfix/*` branches, atomic commits, merged PRs, and documented peer reviews throughout implementation.
-- [x] Write a concise CEP mapping that links each rubric requirement to its code, tests, diagrams, or Git evidence. Prepare architecture and user documentation.
+- [x] Write a concise CEP mapping that links each rubric requirement to its code, tests, diagrams, or Git evidence. Prepare architecture and user documentation. The [project report](report/ShipSafe_Project_Report.pdf) contains the CEP mapping and UML.
 - [ ] Rehearse a live demo: ten DSL rules, syntax-error recovery, recursive diagnosis, simultaneous events, safe repair PR, and complex-case escalation. Prepare each teammate to explain their own work in the viva.
 - **Final review gate:** Every CEP checkpoint has inspectable evidence, the demo is reproducible, and the team can explain both design choices and limitations.
 
@@ -180,4 +180,17 @@ For every milestone, I will provide: **(1)** the files/behavior completed, **(2)
 - [ ] Part C final demo complete
 - [ ] Part D approved and final project ready
 
-The core milestone PRs are merged through PR #16. Final work is the shared rehearsal, a controlled live write demonstration if included in the submission, and the final evidence record.
+Final CLI polish and regressions:
+
+- [x] Parse supplied policy files with line/column diagnostics and nonzero error status.
+- [x] Simulate a fixed-seed event stream with three workers and print decisions and counts.
+- [x] Demonstrate recursive diagnosis and preserve the offline operations demo.
+- [x] Create the shaded jar in the default build.
+- [x] Preserve failing baseline assertions and passing regressions in [D1 evidence](evidence/).
+- [x] Document ADT invariants and shared-state synchronization in [thread safety](architecture/THREAD_SAFETY.md).
+- [x] Build and run the shaded jar.
+- [x] Run the final clean verification command. Output is saved in [verify.txt](evidence/runs/verify.txt).
+- [ ] Run a controlled live GitHub write and follow-up demonstration.
+- [ ] Complete joint rehearsal and viva.
+
+The final suite contains 119 tests, including two optional model smoke tests. All five new regressions pass. PRs #1 through #17 are merged, with peer reviews recorded for all except #2 and #17.

@@ -14,7 +14,7 @@ From the repository root, run the regular suite:
 .\mvnw.cmd -DargLine=-ea clean test
 ```
 
-The regular suite has 39 tests with assertions enabled and skips the two opt-in model checks. The latest run enabled the installed Ollama model and passed 40 tests, with the hosted OpenAI check skipped. One offline test reads the assertion error from the [captured GitHub Actions demo](../../src/test/resources/github-actions/demo-failures/README.md), passes a structured event through the real B5 and B6 policy path, and verifies that the advice quotes that error and preserves the escalation. The test supplies the failure event itself. C1 will fetch the job log and classify it.
+At the C3 milestone, the regular suite had 39 passing tests with assertions enabled and skipped the two opt-in model checks. The recorded C3 run enabled the installed Ollama model and passed 40 tests, with the hosted OpenAI check skipped. One offline test reads the assertion error from the [captured GitHub Actions demo](../../src/test/resources/github-actions/demo-failures/README.md), passes a structured event through the real B5 and B6 policy path, and verifies that the advice quotes that error and preserves the escalation. The test supplies the failure event itself. C1 will fetch the job log and classify it.
 
 ### Local model evidence
 

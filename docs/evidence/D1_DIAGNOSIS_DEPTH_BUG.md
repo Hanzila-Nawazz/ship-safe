@@ -1,4 +1,4 @@
-# D1 bug report — a longer dependency route hides a known failure
+# D1 bug report - a longer dependency route hides a known failure
 
 Hanzila's bug-fix sprint entry. The defect was reproduced on `3600a36`, the pushed C3 commit. The affected search was introduced by B7 in `1dd1445`. The fix and regression are on `bugfix/policy-diagnosis-depth`.
 
@@ -33,8 +33,8 @@ The empty result localized the failure to the dependency search. At the depth li
 
 ## Fix and verification
 
-[WorkflowGraph.java](../../src/main/java/edu/nust/seecs/shipsafe/diagnosis/WorkflowGraph.java) now records whether a cached result was cut short and how much depth was available for that visit. A complete result can be reused. A depth-limited result is reused only at the same or a smaller depth budget. The shorter route can therefore search `shared` again. A failed job whose own branch was cut short is held back as a root candidate until its prerequisites can be checked.
+[WorkflowGraph.java](../../src/main/java/edu/nust/seecs/shipsafe/diagnosis/WorkflowGraph.java) now caches traversal states by job and exact remaining depth. A shorter route can therefore search the shared job again. A separate reachability cache prevents cycle-related false candidates. A failed job whose branch reaches the depth limit is held back until its prerequisites can be checked.
 
-The same regression now finds `build` through `deploy → shared → build`, preserves the depth-limit diagnostic for the long route, and reports the diagnosis as incomplete. The suite also retains the test for a single path exceeding the limit. Ten diagnosis tests passed. The full clean Maven build with assertions enabled passed 40 tests and skipped the two opt-in model checks.
+The same regression now finds `build` through `deploy → shared → build`, preserves the depth-limit diagnostic for the long route, and reports the diagnosis as incomplete. The suite also retains the test for a single path exceeding the limit. At the original bug-fix milestone, ten diagnosis tests passed. The final suite contains eleven diagnosis tests, including the 60-layer cycle regression.
 
 This report is one of the CEP's two required bug-fix entries. Aryan's second entry remains outstanding.

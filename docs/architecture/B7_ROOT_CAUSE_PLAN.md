@@ -1,6 +1,6 @@
 # B7 workflow failure tracing
 
-B7 is pushed in a draft PR based on B6. It helps a developer find the job to investigate when a failure or skip is reported downstream. B6 applies the policy once the relevant failure has been identified.
+B7 merged through PR #6. It helps a developer find the job to investigate when a failure or skip is reported downstream. B6 applies the policy once the relevant failure has been identified.
 
 ## Example
 
@@ -18,15 +18,21 @@ GitHub Actions uses `needs` to declare job dependencies. Job conditions can chan
 
 1. `WorkflowGraph` stores an immutable snapshot of a workflow run. Each job has an ID, an outcome, and the IDs of its prerequisites. C1 will collect this data for GitHub Actions.
 2. Starting at the job under investigation, the same search runs for each dependency of a failed or skipped job. This is **recursion**. A successful job ends that branch. A failed job with no upstream failure found is a candidate unless it is part of a detected cycle.
-3. The current path identifies a cycle. Completed searches prevent a shared prerequisite from being counted twice. Missing job records and unknown outcomes are recorded as issues. The search stops a branch after 128 failed or skipped jobs on its active path and records the next job as a depth issue.
+3. The current path identifies a cycle. Traversal states keyed by job and remaining depth prevent repeated expansion. Independent bounded reachability checks prevent a cycle-cut traversal from hiding a failed prerequisite. Missing job records and unknown outcomes are recorded as issues. The search stops a branch after 128 failed or skipped jobs on its active path and records the next job as a depth issue.
 4. The result sorts candidates by job ID and retains the first path found for each candidate. Dependencies are visited in job ID order for repeatable results. An issue marks the diagnosis incomplete even when another branch leads to a known failure.
 5. During integration, ShipSafe can use a candidate's logs to build the structured failure that B6 evaluates. Ambiguous diagnoses and incomplete evidence should go to a developer before the diagnosis is used to choose a job for an automated action.
 
 The [D1 diagnosis fix](../evidence/D1_DIAGNOSIS_DEPTH_BUG.md) lets a shorter route revisit a shared job when an earlier visit was cut short by the depth limit. The result preserves the issue from the longer route and can now identify the candidate through the shorter one.
 
+## Termination and complexity
+
+Both recursive searches stop at a successful, unknown or missing job or at zero remaining depth. The evidence traversal also stops at an active ancestor or a previously expanded state. Failure reachability stops immediately at a failed job or a cached result. Each recursive edge decreases the remaining depth by one from 128, proving termination.
+
+For V jobs, E prerequisite links and depth bound D = 128, the two caches store O(DV) entries. Each state expands at most once, so edge traversal takes O(D(V+E)) work. Cycle-path marking costs at most O(D²E), and candidate path copies and sorting cost O(DV + V log V). The traversal keeps representative paths for each depth state, so it avoids enumerating exponentially many paths. Reachability is evaluated independently of active ancestors, since any walk to a failed job has a simple path no longer than that walk. Missing, unknown, cycle and depth issues make the result incomplete. The 60-layer cycle test uses a two-second preemptive timeout.
+
 ## Verification
 
-The clean Maven build passed 30 tests with assertions enabled, including nine B7 tests. Run from the repository root.
+The final suite has 119 tests, including eleven diagnosis tests. Run from the repository root.
 
 ```powershell
 .\mvnw.cmd -DargLine=-ea clean test

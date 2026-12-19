@@ -1,0 +1,125 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< edu.nust.seecs:ship-safe >----------------------
+[INFO] Building ShipSafe 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ ship-safe ---
+[INFO] Deleting ./target
+[INFO] 
+[INFO] --- antlr4:4.13.2:antlr4 (default) @ ship-safe ---
+[INFO] ANTLR 4: Processing source directory ./src/main/antlr4
+[INFO] Processing grammar: edu/nust/seecs/shipsafe/policy/antlr/ShipSafeRules.g4
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ ship-safe ---
+[INFO] Copying 1 resource from src/policy to target/classes/policies
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ ship-safe ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 51 source files with javac [debug release 17] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ ship-safe ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ ship-safe ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 32 source files with javac [debug release 17] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.5:test (default-test) @ ship-safe ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running edu.nust.seecs.shipsafe.state.RunStateRepositoryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in edu.nust.seecs.shipsafe.state.RunStateRepositoryTest
+[INFO] Running edu.nust.seecs.shipsafe.execution.ExecutionRegressionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.061 s -- in edu.nust.seecs.shipsafe.execution.ExecutionRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.execution.RepairFollowUpTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.833 s -- in edu.nust.seecs.shipsafe.execution.RepairFollowUpTest
+[INFO] Running edu.nust.seecs.shipsafe.execution.RepairGatewayRegressionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in edu.nust.seecs.shipsafe.execution.RepairGatewayRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.execution.GuardedActionExecutorTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.497 s -- in edu.nust.seecs.shipsafe.execution.GuardedActionExecutorTest
+[INFO] Running edu.nust.seecs.shipsafe.execution.RepairRegressionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.194 s -- in edu.nust.seecs.shipsafe.execution.RepairRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.CliRegressionTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.384 s -- in edu.nust.seecs.shipsafe.CliRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.diagnosis.DiagnosisRegressionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in edu.nust.seecs.shipsafe.diagnosis.DiagnosisRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.diagnosis.WorkflowGraphTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in edu.nust.seecs.shipsafe.diagnosis.WorkflowGraphTest
+[INFO] Running edu.nust.seecs.shipsafe.core.ContractFlowTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in edu.nust.seecs.shipsafe.core.ContractFlowTest
+[INFO] Running edu.nust.seecs.shipsafe.OperationsEndToEndTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in edu.nust.seecs.shipsafe.OperationsEndToEndTest
+[INFO] Running edu.nust.seecs.shipsafe.github.GitHubAdapterTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in edu.nust.seecs.shipsafe.github.GitHubAdapterTest
+[INFO] Running edu.nust.seecs.shipsafe.github.SavedLogRegressionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in edu.nust.seecs.shipsafe.github.SavedLogRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.github.HttpRegressionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in edu.nust.seecs.shipsafe.github.HttpRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.github.ClassificationRegressionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in edu.nust.seecs.shipsafe.github.ClassificationRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.telemetry.TelemetryRegressionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in edu.nust.seecs.shipsafe.telemetry.TelemetryRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.telemetry.TelemetryImmutabilityTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in edu.nust.seecs.shipsafe.telemetry.TelemetryImmutabilityTest
+[INFO] Running edu.nust.seecs.shipsafe.policy.DslParserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in edu.nust.seecs.shipsafe.policy.DslParserTest
+[INFO] Running edu.nust.seecs.shipsafe.policy.LongPolicyRegressionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.044 s -- in edu.nust.seecs.shipsafe.policy.LongPolicyRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.policy.DslRuleEngineTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in edu.nust.seecs.shipsafe.policy.DslRuleEngineTest
+[INFO] Running edu.nust.seecs.shipsafe.policy.RuleSetTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in edu.nust.seecs.shipsafe.policy.RuleSetTest
+[INFO] Running edu.nust.seecs.shipsafe.concurrency.WorkerRegressionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in edu.nust.seecs.shipsafe.concurrency.WorkerRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.concurrency.ConcurrentIncidentProcessingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.069 s -- in edu.nust.seecs.shipsafe.concurrency.ConcurrentIncidentProcessingTest
+[INFO] Running edu.nust.seecs.shipsafe.PolicyResourceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in edu.nust.seecs.shipsafe.PolicyResourceTest
+[INFO] Running edu.nust.seecs.shipsafe.advice.IncidentAdviserTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in edu.nust.seecs.shipsafe.advice.IncidentAdviserTest
+[INFO] Running edu.nust.seecs.shipsafe.advice.AdviceJsonRegressionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in edu.nust.seecs.shipsafe.advice.AdviceJsonRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.advice.OllamaAdviceProviderTest
+[WARNING] Tests run: 2, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.020 s -- in edu.nust.seecs.shipsafe.advice.OllamaAdviceProviderTest
+[INFO] Running edu.nust.seecs.shipsafe.advice.AdviserRegressionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in edu.nust.seecs.shipsafe.advice.AdviserRegressionTest
+[INFO] Running edu.nust.seecs.shipsafe.advice.OpenAiAdviceSmokeTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.001 s -- in edu.nust.seecs.shipsafe.advice.OpenAiAdviceSmokeTest
+[INFO] Running edu.nust.seecs.shipsafe.advice.OpenAiAdviceProviderTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in edu.nust.seecs.shipsafe.advice.OpenAiAdviceProviderTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 119, Failures: 0, Errors: 0, Skipped: 2
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.1.2:jar (default-jar) @ ship-safe ---
+[INFO] Building jar: ./target/ship-safe-0.1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- shade:3.6.1:shade (default) @ ship-safe ---
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] jackson-core-2.21.2.jar, jackson-databind-2.21.2.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] jackson-annotations-2.21.jar, jackson-core-2.21.2.jar, jackson-databind-2.21.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/LICENSE
+[WARNING]   - META-INF/NOTICE
+[WARNING] antlr4-runtime-4.13.2.jar, jackson-annotations-2.21.jar, jackson-core-2.21.2.jar, jackson-databind-2.21.2.jar, ship-safe-0.1.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.318 s
+[INFO] Finished at: 2026-12-20T02:08:58+05:00
+[INFO] ------------------------------------------------------------------------

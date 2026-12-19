@@ -1,0 +1,135 @@
+[ERROR] Tests run: 7, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 3.106 s <<< FAILURE! -- in edu.nust.seecs.shipsafe.execution.ExecutionRegressionTest
+[ERROR] edu.nust.seecs.shipsafe.execution.ExecutionRegressionTest.staleEventWaitsForAttemptAfterLiveAttempt -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <RETRY_REQUESTED> but was: <ESCALATED>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at edu.nust.seecs.shipsafe.execution.ExecutionRegressionTest.staleEventWaitsForAttemptAfterLiveAttempt(ExecutionRegressionTest.java:127)
+
+[ERROR] edu.nust.seecs.shipsafe.execution.ExecutionRegressionTest.pendingRunDoesNotBlockAnotherRunDuringSleep -- Time elapsed: 2.006 s <<< ERROR!
+java.util.concurrent.TimeoutException
+	at java.base/java.util.concurrent.FutureTask.get(FutureTask.java:204)
+	at edu.nust.seecs.shipsafe.execution.ExecutionRegressionTest.pendingRunDoesNotBlockAnotherRunDuringSleep(ExecutionRegressionTest.java:154)
+
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.389 s <<< FAILURE! -- in edu.nust.seecs.shipsafe.CliRegressionTest
+[ERROR] edu.nust.seecs.shipsafe.CliRegressionTest.streamPrintsWorkerDecisionsBeforeOrderedSummaryAndRejectsInvalidCount -- Time elapsed: 0.047 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <2> but was: <1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:152)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:147)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:558)
+	at edu.nust.seecs.shipsafe.CliRegressionTest.streamPrintsWorkerDecisionsBeforeOrderedSummaryAndRejectsInvalidCount(CliRegressionTest.java:111)
+
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.025 s <<< FAILURE! -- in edu.nust.seecs.shipsafe.diagnosis.DiagnosisRegressionTest
+[ERROR] edu.nust.seecs.shipsafe.diagnosis.DiagnosisRegressionTest.layeredCycleFinishesWithoutEnumeratingPaths -- Time elapsed: 2.015 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: execution timed out after 2000 ms
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:159)
+	at org.junit.jupiter.api.AssertTimeoutPreemptively.createAssertionFailure(AssertTimeoutPreemptively.java:76)
+	at org.junit.jupiter.api.util.PreemptiveTimeoutUtils.resolveFutureAndHandleException(PreemptiveTimeoutUtils.java:104)
+	at org.junit.jupiter.api.util.PreemptiveTimeoutUtils.executeWithPreemptiveTimeout(PreemptiveTimeoutUtils.java:69)
+	at org.junit.jupiter.api.AssertTimeoutPreemptively.assertTimeoutPreemptively(AssertTimeoutPreemptively.java:55)
+	at org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(Assertions.java:3624)
+	at edu.nust.seecs.shipsafe.diagnosis.DiagnosisRegressionTest.layeredCycleFinishesWithoutEnumeratingPaths(DiagnosisRegressionTest.java:36)
+Caused by: org.junit.jupiter.api.util.PreemptiveTimeoutUtils$ExecutionTimeoutException: Execution timed out in thread junit-timeout-thread-1
+	at java.base/java.util.HashMap.put(HashMap.java:618)
+	at java.base/java.util.HashSet.add(HashSet.java:229)
+	at java.base/java.util.AbstractCollection.addAll(AbstractCollection.java:338)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:211)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph$Search.trace(WorkflowGraph.java:241)
+	at edu.nust.seecs.shipsafe.diagnosis.WorkflowGraph.findRootCause(WorkflowGraph.java:66)
+	at edu.nust.seecs.shipsafe.diagnosis.DiagnosisRegressionTest.lambda$layeredCycleFinishesWithoutEnumeratingPaths$0(DiagnosisRegressionTest.java:36)
+
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.032 s <<< FAILURE! -- in edu.nust.seecs.shipsafe.github.ClassificationRegressionTest
+[ERROR] edu.nust.seecs.shipsafe.github.ClassificationRegressionTest.zeroSeverityCountsAreIgnoredWithoutRemovingEvidence -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <unknown> but was: <dependency_vulnerability>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at edu.nust.seecs.shipsafe.github.ClassificationRegressionTest.zeroSeverityCountsAreIgnoredWithoutRemovingEvidence(ClassificationRegressionTest.java:86)
+
+[ERROR] Failures: 
+[ERROR]   CliRegressionTest.streamPrintsWorkerDecisionsBeforeOrderedSummaryAndRejectsInvalidCount:111 expected: <2> but was: <1>
+[ERROR]   DiagnosisRegressionTest.layeredCycleFinishesWithoutEnumeratingPaths:36 execution timed out after 2000 ms
+[ERROR]   ExecutionRegressionTest.staleEventWaitsForAttemptAfterLiveAttempt:127 expected: <RETRY_REQUESTED> but was: <ESCALATED>
+[ERROR]   ClassificationRegressionTest.zeroSeverityCountsAreIgnoredWithoutRemovingEvidence:86 expected: <unknown> but was: <dependency_vulnerability>
+[ERROR] Errors: 
+[ERROR]   ExecutionRegressionTest.pendingRunDoesNotBlockAnotherRunDuringSleep:154 » Timeout
+[ERROR] Tests run: 24, Failures: 4, Errors: 1, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.5:test (default-test) on project ship-safe: There are test failures.
+[ERROR] 
+[ERROR] See target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

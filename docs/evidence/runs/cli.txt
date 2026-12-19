@@ -1,0 +1,126 @@
+$ java -ea -jar target/ship-safe.jar
+ShipSafe bootstrap ready: 10 policy rules available.
+Exit code: 0
+
+$ java -ea -jar target/ship-safe.jar --demo
+  [GitHub API] Requested rerun-failed-jobs for Hanzila-Nawazz/ship-safe-failure-demo run demo-103
+ShipSafe offline demo complete: processed=4, duplicateSkipped=1
+- RunKey[repository=Hanzila-Nawazz/ship-safe-failure-demo, runId=demo-104] -> REPAIR_PROPOSED (Opened validated repair PR on branch shipsafe/fix-java-format-demo-104: https://github.com/Hanzila-Nawazz/ship-safe-failure-demo/pull/demo-1)
+- RunKey[repository=Hanzila-Nawazz/ship-safe-failure-demo, runId=demo-103] -> RESOLVED (Follow-up run demo-103 attempt 2 completed with conclusion=success)
+- RunKey[repository=Hanzila-Nawazz/ship-safe-failure-demo, runId=demo-102] -> ESCALATED (A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.)
+- RunKey[repository=Hanzila-Nawazz/ship-safe-failure-demo, runId=demo-101] -> ESCALATED (Read the first compiler error, correct the referenced source or dependency, and rerun the build.)
+Exit code: 0
+
+$ java -ea -jar target/ship-safe.jar --policy src/policy/deployment_rules.dsl
+Parsed 10 policy rules:
+MISSING_SECRET priority=100 when TextEquals[field=KIND, value=missing_secret] then Escalate[message=A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.]
+DEPENDENCY_VULNERABILITY priority=100 when TextEquals[field=KIND, value=dependency_vulnerability] then Escalate[message=Review the reported dependency and advisory, choose a safe version, and rerun security checks before deployment.]
+PERMISSION_DENIED priority=95 when TextEquals[field=KIND, value=permission_denied] then Escalate[message=Check the workflow token permissions and repository access for the failed operation.]
+DEPLOY_HEALTH_CHECK_FAILED priority=95 when TextEquals[field=KIND, value=health_check_failure] and TextEquals[field=STAGE, value=deploy] then Escalate[message=The new deployment failed its health check. Inspect service logs and restore the last healthy release if needed.]
+NETWORK_TIMEOUT priority=70 when TextEquals[field=KIND, value=network_timeout] and AttemptsLessThan[limit=2] then Retry[delaySeconds=30]
+API_RATE_LIMIT priority=70 when TextEquals[field=KIND, value=api_rate_limit] and AttemptsLessThan[limit=2] then Retry[delaySeconds=120]
+KNOWN_FLAKY_TEST priority=65 when TextEquals[field=KIND, value=flaky_test] and BooleanEquals[value=true] and AttemptsLessThan[limit=1] then Retry[delaySeconds=15]
+JAVA_FORMAT_VIOLATION priority=60 when TextEquals[field=KIND, value=format_violation] and TextEquals[field=STAGE, value=build] then ProposeFix[fixerName=java_format]
+COMPILATION_ERROR priority=50 when TextEquals[field=KIND, value=compilation_error] then Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+ORDINARY_TEST_FAILURE priority=50 when TextEquals[field=KIND, value=test_failure] and BooleanEquals[value=false] then Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+Exit code: 0
+
+$ java -ea -jar target/ship-safe.jar --policy target/invalid.dsl
+1:6: mismatched input 'broken' expecting NAME
+Exit code: 2
+
+$ java -ea -jar target/ship-safe.jar --policy target/missing.dsl
+Command failed: target/missing.dsl
+Exit code: 1
+
+$ java -ea -jar target/ship-safe.jar --stream
+[shipsafe-worker-3] Event 3 -> MISSING_SECRET / Escalate[message=A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.]
+[shipsafe-worker-1] Event 2 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+[shipsafe-worker-2] Event 1 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+[shipsafe-worker-1] Event 5 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+[shipsafe-worker-2] Event 4 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+[shipsafe-worker-3] Event 6 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+[shipsafe-worker-3] Event 9 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+[shipsafe-worker-2] Event 8 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+[shipsafe-worker-1] Event 7 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+[shipsafe-worker-3] Event 10 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+[shipsafe-worker-2] Event 11 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+[shipsafe-worker-1] Event 12 -> MISSING_SECRET / Escalate[message=A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.]
+Ordered summary:
+Event 1 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+Event 2 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+Event 3 -> MISSING_SECRET / Escalate[message=A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.]
+Event 4 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+Event 5 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+Event 6 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+Event 7 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+Event 8 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+Event 9 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+Event 10 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+Event 11 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+Event 12 -> MISSING_SECRET / Escalate[message=A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.]
+Stream complete: produced=12, processed=12, duplicateSkipped=0, errors=0, rejected=0
+Exit code: 0
+
+$ java -ea -jar target/ship-safe.jar --stream 12
+[shipsafe-worker-1] Event 1 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+[shipsafe-worker-3] Event 3 -> MISSING_SECRET / Escalate[message=A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.]
+[shipsafe-worker-2] Event 2 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+[shipsafe-worker-2] Event 5 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+[shipsafe-worker-3] Event 6 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+[shipsafe-worker-1] Event 4 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+[shipsafe-worker-1] Event 9 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+[shipsafe-worker-2] Event 7 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+[shipsafe-worker-3] Event 8 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+[shipsafe-worker-1] Event 10 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+[shipsafe-worker-2] Event 11 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+[shipsafe-worker-3] Event 12 -> MISSING_SECRET / Escalate[message=A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.]
+Ordered summary:
+Event 1 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+Event 2 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+Event 3 -> MISSING_SECRET / Escalate[message=A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.]
+Event 4 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+Event 5 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+Event 6 -> COMPILATION_ERROR / Suggest[message=Read the first compiler error, correct the referenced source or dependency, and rerun the build.]
+Event 7 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+Event 8 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+Event 9 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+Event 10 -> NETWORK_TIMEOUT / Retry[delaySeconds=30]
+Event 11 -> ORDINARY_TEST_FAILURE / Suggest[message=Reproduce the failing test locally, inspect its assertion and recent changes, then rerun the suite.]
+Event 12 -> MISSING_SECRET / Escalate[message=A required deployment secret is unavailable. Check the repository or environment secret configuration without exposing its value.]
+Stream complete: produced=12, processed=12, duplicateSkipped=0, errors=0, rejected=0
+Exit code: 0
+
+$ java -ea -jar target/ship-safe.jar --stream x
+Usage: ShipSafe [--demo | --policy <file> | --stream [N] | --diagnose | --github <owner/repo> <runId> [jobId]]
+Exit code: 2
+
+$ java -ea -jar target/ship-safe.jar --stream 0
+Usage: ShipSafe [--demo | --policy <file> | --stream [N] | --diagnose | --github <owner/repo> <runId> [jobId]]
+Exit code: 2
+
+$ java -ea -jar target/ship-safe.jar --diagnose
+Root causes for deploy:
+Candidate[jobId=compile, path=[deploy, package, compile]]
+Complete: true
+Exit code: 0
+
+$ java -ea -jar target/ship-safe.jar --github notarepo 1
+Usage: ShipSafe [--demo | --policy <file> | --stream [N] | --diagnose | --github <owner/repo> <runId> [jobId]]
+Exit code: 2
+
+$ java -ea -jar target/ship-safe.jar --github 'a b/c' 1
+Usage: ShipSafe [--demo | --policy <file> | --stream [N] | --diagnose | --github <owner/repo> <runId> [jobId]]
+Exit code: 2
+
+$ java -ea -jar target/ship-safe.jar --github
+Usage: ShipSafe [--demo | --policy <file> | --stream [N] | --diagnose | --github <owner/repo> <runId> [jobId]]
+Exit code: 2
+
+$ java -ea -jar target/ship-safe.jar --bad
+Usage: ShipSafe [--demo | --policy <file> | --stream [N] | --diagnose | --github <owner/repo> <runId> [jobId]]
+Exit code: 2
+
+$ java -ea -jar target/ship-safe.jar --demo extra
+Usage: ShipSafe [--demo | --policy <file> | --stream [N] | --diagnose | --github <owner/repo> <runId> [jobId]]
+Exit code: 2

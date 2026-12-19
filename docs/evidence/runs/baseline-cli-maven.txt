@@ -1,0 +1,119 @@
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.060 s <<< FAILURE! -- in edu.nust.seecs.shipsafe.github.ClassificationRegressionTest
+[ERROR] edu.nust.seecs.shipsafe.github.ClassificationRegressionTest.recognizesMavenCompileError -- Time elapsed: 0.037 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <compilation_error> but was: <unknown>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at edu.nust.seecs.shipsafe.github.ClassificationRegressionTest.recognizesMavenCompileError(ClassificationRegressionTest.java:73)
+
+[ERROR] Tests run: 4, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 1.698 s <<< FAILURE! -- in edu.nust.seecs.shipsafe.CliRegressionTest
+[ERROR] edu.nust.seecs.shipsafe.CliRegressionTest.invalidGithubRepoWithSpacesExitsWithoutStackTrace -- Time elapsed: 0.824 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+Exception in thread "main" java.lang.IllegalArgumentException: Illegal character in path at index 30: https://api.github.com/repos/a b/c/actions/runs/1/jobs?per_page=100
+	at java.base/java.net.URI.create(URI.java:932)
+	at edu.nust.seecs.shipsafe.github.HttpGitHubActionsClient.sendGet(HttpGitHubActionsClient.java:215)
+	at edu.nust.seecs.shipsafe.github.HttpGitHubActionsClient.listRunJobs(HttpGitHubActionsClient.java:64)
+	at edu.nust.seecs.shipsafe.github.GitHubActionsFailureSource.load(GitHubActionsFailureSource.java:48)
+	at edu.nust.seecs.shipsafe.ShipSafe.runReadOnlyGitHubCheck(ShipSafe.java:174)
+	at edu.nust.seecs.shipsafe.ShipSafe.main(ShipSafe.java:69)
+Caused by: java.net.URISyntaxException: Illegal character in path at index 30: https://api.github.com/repos/a b/c/actions/runs/1/jobs?per_page=100
+	at java.base/java.net.URI$Parser.fail(URI.java:2995)
+	at java.base/java.net.URI$Parser.checkChars(URI.java:3166)
+	at java.base/java.net.URI$Parser.parseHierarchical(URI.java:3248)
+	at java.base/java.net.URI$Parser.parse(URI.java:3196)
+	at java.base/java.net.URI.<init>(URI.java:645)
+	at java.base/java.net.URI.create(URI.java:930)
+	... 5 more
+ ==> expected: <false> but was: <true>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:69)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:41)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:255)
+	at edu.nust.seecs.shipsafe.CliRegressionTest.assertBadCommand(CliRegressionTest.java:78)
+	at edu.nust.seecs.shipsafe.CliRegressionTest.invalidGithubRepoWithSpacesExitsWithoutStackTrace(CliRegressionTest.java:62)
+
+[ERROR] edu.nust.seecs.shipsafe.CliRegressionTest.invalidGithubArgumentsExitWithoutStackTrace -- Time elapsed: 0.736 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+Exception in thread "main" java.lang.IllegalArgumentException: repository must be in owner/name form
+	at edu.nust.seecs.shipsafe.github.HttpGitHubActionsClient.validateRepoAndId(HttpGitHubActionsClient.java:239)
+	at edu.nust.seecs.shipsafe.github.HttpGitHubActionsClient.listRunJobs(HttpGitHubActionsClient.java:62)
+	at edu.nust.seecs.shipsafe.github.GitHubActionsFailureSource.load(GitHubActionsFailureSource.java:48)
+	at edu.nust.seecs.shipsafe.ShipSafe.runReadOnlyGitHubCheck(ShipSafe.java:174)
+	at edu.nust.seecs.shipsafe.ShipSafe.main(ShipSafe.java:69)
+ ==> expected: <false> but was: <true>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:69)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:41)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:255)
+	at edu.nust.seecs.shipsafe.CliRegressionTest.assertBadCommand(CliRegressionTest.java:78)
+	at edu.nust.seecs.shipsafe.CliRegressionTest.invalidGithubArgumentsExitWithoutStackTrace(CliRegressionTest.java:57)
+
+[ERROR] edu.nust.seecs.shipsafe.CliRegressionTest.bootstrapCountsParsedRulesEvenWhenRuleKeywordHasNewline -- Time elapsed: 0.032 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+CLI output was: ShipSafe bootstrap ready: 0 policy rules available.
+ ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:69)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:48)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:204)
+	at edu.nust.seecs.shipsafe.CliRegressionTest.bootstrapCountsParsedRulesEvenWhenRuleKeywordHasNewline(CliRegressionTest.java:51)
+
+[ERROR] edu.nust.seecs.shipsafe.CliRegressionTest.unknownCommandExitsNonzero -- Time elapsed: 0.099 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+Usage: ShipSafe [--demo | --github <owner/repo> <runId> [jobId]]
+ ==> expected: not equal but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:159)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertNotEquals.failEqual(AssertNotEquals.java:282)
+	at org.junit.jupiter.api.AssertNotEquals.assertNotEquals(AssertNotEquals.java:96)
+	at org.junit.jupiter.api.Assertions.assertNotEquals(Assertions.java:2095)
+	at edu.nust.seecs.shipsafe.CliRegressionTest.assertBadCommand(CliRegressionTest.java:77)
+	at edu.nust.seecs.shipsafe.CliRegressionTest.unknownCommandExitsNonzero(CliRegressionTest.java:67)
+
+[ERROR] Failures: 
+[ERROR]   CliRegressionTest.bootstrapCountsParsedRulesEvenWhenRuleKeywordHasNewline:51 CLI output was: ShipSafe bootstrap ready: 0 policy rules available.
+ ==> expected: <true> but was: <false>
+[ERROR]   CliRegressionTest.invalidGithubArgumentsExitWithoutStackTrace:57->assertBadCommand:78 Exception in thread "main" java.lang.IllegalArgumentException: repository must be in owner/name form
+	at edu.nust.seecs.shipsafe.github.HttpGitHubActionsClient.validateRepoAndId(HttpGitHubActionsClient.java:239)
+	at edu.nust.seecs.shipsafe.github.HttpGitHubActionsClient.listRunJobs(HttpGitHubActionsClient.java:62)
+	at edu.nust.seecs.shipsafe.github.GitHubActionsFailureSource.load(GitHubActionsFailureSource.java:48)
+	at edu.nust.seecs.shipsafe.ShipSafe.runReadOnlyGitHubCheck(ShipSafe.java:174)
+	at edu.nust.seecs.shipsafe.ShipSafe.main(ShipSafe.java:69)
+ ==> expected: <false> but was: <true>
+[ERROR]   CliRegressionTest.invalidGithubRepoWithSpacesExitsWithoutStackTrace:62->assertBadCommand:78 Exception in thread "main" java.lang.IllegalArgumentException: Illegal character in path at index 30: https://api.github.com/repos/a b/c/actions/runs/1/jobs?per_page=100
+	at java.base/java.net.URI.create(URI.java:932)
+	at edu.nust.seecs.shipsafe.github.HttpGitHubActionsClient.sendGet(HttpGitHubActionsClient.java:215)
+	at edu.nust.seecs.shipsafe.github.HttpGitHubActionsClient.listRunJobs(HttpGitHubActionsClient.java:64)
+	at edu.nust.seecs.shipsafe.github.GitHubActionsFailureSource.load(GitHubActionsFailureSource.java:48)
+	at edu.nust.seecs.shipsafe.ShipSafe.runReadOnlyGitHubCheck(ShipSafe.java:174)
+	at edu.nust.seecs.shipsafe.ShipSafe.main(ShipSafe.java:69)
+Caused by: java.net.URISyntaxException: Illegal character in path at index 30: https://api.github.com/repos/a b/c/actions/runs/1/jobs?per_page=100
+	at java.base/java.net.URI$Parser.fail(URI.java:2995)
+	at java.base/java.net.URI$Parser.checkChars(URI.java:3166)
+	at java.base/java.net.URI$Parser.parseHierarchical(URI.java:3248)
+	at java.base/java.net.URI$Parser.parse(URI.java:3196)
+	at java.base/java.net.URI.<init>(URI.java:645)
+	at java.base/java.net.URI.create(URI.java:930)
+	... 5 more
+ ==> expected: <false> but was: <true>
+[ERROR]   CliRegressionTest.unknownCommandExitsNonzero:67->assertBadCommand:77 Usage: ShipSafe [--demo | --github <owner/repo> <runId> [jobId]]
+ ==> expected: not equal but was: <0>
+[ERROR]   ClassificationRegressionTest.recognizesMavenCompileError:73 expected: <compilation_error> but was: <unknown>
+[ERROR] Tests run: 5, Failures: 5, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.5:test (default-test) on project ship-safe: There are test failures.
+[ERROR] 
+[ERROR] See target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
