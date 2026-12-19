@@ -21,6 +21,10 @@ public record RunState(
     /**
      * Creates an immutable snapshot with defensive copies of all collections.
      *
+     * @param runKey non-null run identifier
+     * @param status non-null current status
+     * @param claimedActionKeys unmodifiable set of claimed action keys
+     * @param outcomes unmodifiable list of recorded outcomes in chronological order
      * @throws IllegalArgumentException if any component is null or contains nulls
      * @implNote Precondition: {@code claimedActionKeys} and {@code outcomes} contain no nulls.
      * Postcondition: returned collections are unmodifiable and isolated from caller mutation.

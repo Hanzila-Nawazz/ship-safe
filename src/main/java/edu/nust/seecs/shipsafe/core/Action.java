@@ -15,8 +15,9 @@ public sealed interface Action permits Action.Retry, Action.ProposeFix, Action.S
         /**
          * Validates the delay without starting a retry.
          *
+         * @param delaySeconds positive delay before retrying
          * @throws IllegalArgumentException if the delay is not positive
-         * @implNote Precondition: the rule engine has checked the retry-attempt limit.
+         * @implNote Precondition: delay is positive.
          * Postcondition: the delay is positive and no external action has occurred.
          */
         public Retry {
@@ -35,6 +36,7 @@ public sealed interface Action permits Action.Retry, Action.ProposeFix, Action.S
         /**
          * Validates the requested fixer name without changing a repository.
          *
+         * @param fixerName name of the requested fixer; executor checks the allowlist
          * @throws IllegalArgumentException if the name is blank
          * @implNote Precondition: none. Postcondition: the name is non-blank.
          */
@@ -54,6 +56,7 @@ public sealed interface Action permits Action.Retry, Action.ProposeFix, Action.S
         /**
          * Validates the suggestion text.
          *
+         * @param message developer-facing suggestion
          * @throws IllegalArgumentException if the message is blank
          * @implNote Precondition: none. Postcondition: the message is non-blank.
          */
@@ -73,6 +76,7 @@ public sealed interface Action permits Action.Retry, Action.ProposeFix, Action.S
         /**
          * Validates the escalation text.
          *
+         * @param message reason for escalation
          * @throws IllegalArgumentException if the message is blank
          * @implNote Precondition: none. Postcondition: the message is non-blank.
          */

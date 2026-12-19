@@ -11,6 +11,8 @@ public record RunKey(String repository, String runId) {
     /**
      * Validates and trims the repository and run identifiers.
      *
+     * @param repository repository in {@code owner/name} form or fixture name
+     * @param runId workflow run identifier
      * @throws IllegalArgumentException if either component is null or blank
      * @implNote Precondition: both components are non-blank.
      * Postcondition: both stored components are non-blank and trimmed.

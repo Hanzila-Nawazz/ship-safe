@@ -30,6 +30,14 @@ public record FailureEvent(
     /**
      * Rejects missing identity or DSL fields and negative retry counts.
      *
+     * @param repository GitHub repository in owner/name form, or a fixture name
+     * @param runId workflow run identifier, including a synthetic fixture identifier
+     * @param jobId failed job identifier, including a synthetic fixture identifier
+     * @param kind normalized failure category; unknown values remain possible
+     * @param stage pipeline stage such as build, test, security, or deploy
+     * @param attempts number of prior retries, never negative
+     * @param knownFlaky whether the failed test is explicitly known to be flaky
+     * @param evidence sanitized explanation or bounded log excerpt
      * @throws IllegalArgumentException if a required field is blank or attempts is negative
      * @implNote Precondition: evidence has already been sanitized by the input adapter.
      * Postcondition: every text component is non-null and identity/DSL fields are non-blank.
