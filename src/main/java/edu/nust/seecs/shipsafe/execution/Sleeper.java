@@ -11,6 +11,7 @@ public interface Sleeper {
      *
      * @param seconds non-negative delay in seconds
      * @throws InterruptedException if the thread is interrupted while waiting
+     * @implNote Precondition: delay is non-negative. Postcondition: delay strategy has completed.
      */
     void sleepSeconds(int seconds) throws InterruptedException;
 }

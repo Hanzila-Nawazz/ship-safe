@@ -36,6 +36,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
     private final String baseBranch;
     private final int maxRetries;
     private final Sleeper sleeper;
+    private final Map<RunKey, Object> followUpLocks = new ConcurrentHashMap<>();
     private final Map<RunKey, Integer> expectedFollowUpAttempt = new ConcurrentHashMap<>();
     private final Map<RunKey, String> repairPullRequests = new ConcurrentHashMap<>();
 
@@ -50,6 +51,8 @@ public final class GuardedActionExecutor implements ActionExecutor {
      * @param candidateFilesSupplier supplier of candidate files for deterministic repair
      * @param baseBranch protected target branch for repair PRs (e.g., {@code main})
      * @param maxRetries maximum allowed prior attempts for retries
+     * @throws IllegalArgumentException if a dependency is null, branch blank or maxRetries negative
+     * @implNote Precondition: dependencies are non-null and base branch is non-blank. Postcondition: configured executor with default delay strategy.
      */
     public GuardedActionExecutor(
             GitHubActionsClient gitHubClient,
@@ -67,6 +70,18 @@ public final class GuardedActionExecutor implements ActionExecutor {
     /**
      * Creates a guarded executor with an explicit {@link Sleeper} for bounded retry delays
      * and follow-up polling.
+     * @param gitHubClient client for retries and follow-up
+     * @param repository shared run state
+     * @param allowlistedFixers explicitly allowed deterministic fixers
+     * @param fixValidator validates proposed file edits
+     * @param repairGateway opens reviewed repair PRs
+     * @param candidateFilesSupplier supplies candidate source files
+     * @param baseBranch protected target branch
+     * @param maxRetries maximum prior retries permitted
+     * @param sleeper delay strategy
+     * @throws IllegalArgumentException if a dependency is null, branch blank or maxRetries negative
+     * @throws NullPointerException if allowlist contains null keys or values
+     * @implNote Precondition: dependencies are non-null, branch is non-blank and limit is non-negative. Postcondition: executor owns a defensive allowlist copy and empty follow-up maps.
      */
     public GuardedActionExecutor(
             GitHubActionsClient gitHubClient,
@@ -100,6 +115,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
         this.sleeper = sleeper;
     }
 
+    /** {@inheritDoc} */
     @Override
     public ActionOutcome execute(FailureEvent event, Decision decision) {
         if (event == null || decision == null) {
@@ -110,11 +126,7 @@ public final class GuardedActionExecutor implements ActionExecutor {
         boolean workerHoldsClaim = IncidentWorkerPool.holdsActiveClaim(runKey, actionKey);
 
         if (!workerHoldsClaim && !repository.claim(runKey, actionKey)) {
-            return recordIfStandalone(
-                    workerHoldsClaim,
-                    runKey,
-                    decision.ruleName(),
-                    "Duplicate action suppressed for key " + actionKey);
+            return escalationOutcome(runKey, decision.ruleName(), "Duplicate action suppressed for key " + actionKey);
         }
 
         Action action = decision.action();
@@ -152,6 +164,8 @@ public final class GuardedActionExecutor implements ActionExecutor {
      *
      * @param runKey non-null run identifier
      * @return {@link ActionOutcome} reflecting the observed or still-pending state
+     * @throws IllegalArgumentException if runKey is null
+     * @implNote Precondition: non-null run key. Postcondition: returns an observed or pending outcome.
      */
     public ActionOutcome verifyFollowUp(RunKey runKey) {
         return verifyFollowUp(runKey, 1, 0);
@@ -165,6 +179,8 @@ public final class GuardedActionExecutor implements ActionExecutor {
      * @param maxPolls positive maximum poll attempts
      * @param pollIntervalSeconds non-negative pause between polls
      * @return {@link ActionOutcome} reflecting completion or remaining pending state
+     * @throws IllegalArgumentException for null runKey or invalid polling bounds
+     * @implNote Precondition: valid run key and polling bounds. Postcondition: terminal follow-up is recorded at most once.
      */
     public ActionOutcome verifyFollowUp(RunKey runKey, int maxPolls, int pollIntervalSeconds) {
         if (runKey == null) {
@@ -173,6 +189,12 @@ public final class GuardedActionExecutor implements ActionExecutor {
         if (maxPolls < 1 || pollIntervalSeconds < 0) {
             throw new IllegalArgumentException("maxPolls must be >= 1 and pollIntervalSeconds >= 0");
         }
+        synchronized (followUpLocks.computeIfAbsent(runKey, ignored -> new Object())) {
+            return pollFollowUp(runKey, maxPolls, pollIntervalSeconds);
+        }
+    }
+
+    private ActionOutcome pollFollowUp(RunKey runKey, int maxPolls, int pollIntervalSeconds) {
         Optional<ActionOutcome> completed = repository.find(runKey)
                 .map(state -> state.outcomes())
                 .filter(outcomes -> !outcomes.isEmpty())
@@ -281,14 +303,19 @@ public final class GuardedActionExecutor implements ActionExecutor {
         }
         try {
             sleeper.sleepSeconds(retry.delaySeconds());
+            int liveAttempts = gitHubClient.fetchRunAttemptStatus(event.repository(), event.runId()).runAttempt() - 1;
+            if (liveAttempts >= maxRetries) {
+                return escalationOutcome(runKey, decision.ruleName(), "Live retry cap reached (" + liveAttempts
+                        + "/" + maxRetries + "); escalating to developer");
+            }
             gitHubClient.rerunFailedJobs(event.repository(), event.runId());
-            expectedFollowUpAttempt.put(runKey, event.attempts() + 2);
+            expectedFollowUpAttempt.put(runKey, liveAttempts + 2);
             return new ActionOutcome(
                     runKey,
                     decision.ruleName(),
                     retry,
                     RunStatus.RETRY_REQUESTED,
-                    "Requested bounded retry (delay=" + retry.delaySeconds() + "s, attempt=" + (event.attempts() + 1) + ")",
+                    "Requested bounded retry (delay=" + retry.delaySeconds() + "s, attempt=" + (liveAttempts + 1) + ")",
                     Instant.now());
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
@@ -313,7 +340,12 @@ public final class GuardedActionExecutor implements ActionExecutor {
                     "Rejected non-allowlisted fixer: " + proposeFix.fixerName());
         }
 
-        FixProposal proposal = fixer.prepareFix(event, candidateFilesSupplier.get());
+        FixProposal proposal;
+        try {
+            proposal = fixer.prepareFix(event, candidateFilesSupplier.get());
+        } catch (RuntimeException ex) {
+            return escalationOutcome(runKey, decision.ruleName(), "Repair preparation failed: " + ex.getMessage());
+        }
         if (proposal.updatedFiles().isEmpty()) {
             return escalationOutcome(
                     runKey,
@@ -354,14 +386,6 @@ public final class GuardedActionExecutor implements ActionExecutor {
                     decision.ruleName(),
                     "Failed to open repair PR: " + ex.getMessage());
         }
-    }
-
-    private ActionOutcome recordIfStandalone(boolean workerHoldsClaim, RunKey runKey, String ruleName, String summary) {
-        ActionOutcome outcome = escalationOutcome(runKey, ruleName, summary);
-        if (!workerHoldsClaim) {
-            repository.record(outcome);
-        }
-        return outcome;
     }
 
     private ActionOutcome recordEscalation(RunKey runKey, String ruleName, String summary) {

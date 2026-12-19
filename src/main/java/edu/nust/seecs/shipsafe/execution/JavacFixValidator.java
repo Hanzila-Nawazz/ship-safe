@@ -1,7 +1,5 @@
 package edu.nust.seecs.shipsafe.execution;
 
-import javax.tools.JavaCompiler;
-import javax.tools.ToolProvider;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -11,13 +9,22 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import javax.tools.JavaCompiler;
+import javax.tools.ToolProvider;
 
 /**
  * {@link FixValidator} that compiles proposed {@code .java} files with the
  * JDK {@link JavaCompiler} in an isolated temporary directory before allowing a repair PR.
  */
 public final class JavacFixValidator implements FixValidator {
+    /**
+     * Creates a stateless JavacFixValidator.
+     *
+     * @implNote Precondition: none. Postcondition: ready to validate candidate source in temporary directories.
+     */
+    public JavacFixValidator() { }
 
+    /** {@inheritDoc} */
     @Override
     public ValidationResult validate(FixProposal proposal) {
         if (proposal == null || proposal.updatedFiles().isEmpty()) {
@@ -49,7 +56,9 @@ public final class JavacFixValidator implements FixValidator {
             }
 
             ByteArrayOutputStream errBuffer = new ByteArrayOutputStream();
-            int exitCode = compiler.run(null, null, errBuffer, javaFiles.toArray(String[]::new));
+            List<String> arguments = new ArrayList<>(List.of("--release", "17", "-proc:none"));
+            arguments.addAll(javaFiles);
+            int exitCode = compiler.run(null, null, errBuffer, arguments.toArray(String[]::new));
             if (exitCode == 0) {
                 return new ValidationResult(true, "javac compiled " + javaFiles.size() + " file(s) cleanly");
             }

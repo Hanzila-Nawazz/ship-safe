@@ -13,13 +13,14 @@ import edu.nust.seecs.shipsafe.state.ActionOutcome;
 import edu.nust.seecs.shipsafe.state.RunKey;
 import edu.nust.seecs.shipsafe.state.RunStateRepository;
 import edu.nust.seecs.shipsafe.state.RunStatus;
-import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -53,7 +54,7 @@ class GuardedActionExecutorTest {
 
             @Override
             public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
-                return new RunAttemptStatus(2, "completed", "success");
+                return new RunAttemptStatus(1 + reruns.get(), "completed", reruns.get() == 0 ? "failure" : "success");
             }
         };
 
@@ -257,6 +258,7 @@ class GuardedActionExecutorTest {
     @Test
     void keepsInProgressFollowUpPendingUntilFinished() {
         AtomicInteger polls = new AtomicInteger(0);
+        AtomicInteger attempt = new AtomicInteger(1);
         GitHubActionsClient pollingClient = new GitHubActionsClient() {
             @Override
             public List<WorkflowJob> listRunJobs(String repository, String runId) {
@@ -270,6 +272,7 @@ class GuardedActionExecutorTest {
 
             @Override
             public void rerunFailedJobs(String repository, String runId) {
+                attempt.incrementAndGet();
             }
 
             @Override
@@ -279,6 +282,9 @@ class GuardedActionExecutorTest {
 
             @Override
             public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
+                if (attempt.get() == 1) {
+                    return new RunAttemptStatus(1, "completed", "failure");
+                }
                 String c = fetchRunConclusion(repository, runId);
                 return new RunAttemptStatus(2, "in_progress".equals(c) ? "in_progress" : "completed", c);
             }
@@ -338,6 +344,7 @@ class GuardedActionExecutorTest {
     @Test
     void waitsForExpectedNewAttemptWhenOldAttemptStillReportsFailure() {
         AtomicInteger polls = new AtomicInteger(0);
+        AtomicInteger attempt = new AtomicInteger(1);
         GitHubActionsClient client = new GitHubActionsClient() {
             @Override
             public List<WorkflowJob> listRunJobs(String repository, String runId) {

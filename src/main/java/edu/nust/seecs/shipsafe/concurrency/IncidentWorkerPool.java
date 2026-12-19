@@ -53,6 +53,7 @@ public final class IncidentWorkerPool implements AutoCloseable {
      * @param repository synchronized run-state repository
      * @param actionHandler handler invoked at most once per claimed {@code (runKey, actionKey)}
      * @throws IllegalArgumentException if {@code workerCount <= 0} or any dependency is null
+     * @implNote Precondition: positive worker count and non-null dependencies. Postcondition: initialized pool with zero counters and no running tasks.
      */
     public IncidentWorkerPool(
             int workerCount,
@@ -100,6 +101,8 @@ public final class IncidentWorkerPool implements AutoCloseable {
      * @param unit time unit for {@code timeout}
      * @return {@code true} if all workers terminated cleanly within the timeout
      * @throws InterruptedException if interrupted while awaiting termination
+     * @throws NullPointerException if unit is null
+     * @implNote Precondition: unit is non-null and producers have finished. Postcondition: termination is requested and result reports whether it completed.
      */
     public boolean stopAndAwait(long timeout, TimeUnit unit) throws InterruptedException {
         running.set(false);
@@ -107,6 +110,11 @@ public final class IncidentWorkerPool implements AutoCloseable {
         return executor.awaitTermination(timeout, unit);
     }
 
+    /**
+     * Requests immediate worker shutdown.
+     *
+     * @implNote Precondition: none. Postcondition: running is false and executor shutdown is requested.
+     */
     @Override
     public void close() {
         running.set(false);
@@ -117,6 +125,7 @@ public final class IncidentWorkerPool implements AutoCloseable {
      * Returns the number of events whose action was claimed and handled.
      *
      * @return non-negative count
+     * @implNote Precondition: none. Postcondition: returns a monotonic count of handled events.
      */
     public int processedCount() {
         return processedCount.get();
@@ -126,6 +135,7 @@ public final class IncidentWorkerPool implements AutoCloseable {
      * Returns the number of duplicate events skipped because the action was already claimed.
      *
      * @return non-negative count
+     * @implNote Precondition: none. Postcondition: returns the duplicate count at observation.
      */
     public int duplicateSkippedCount() {
         return duplicateSkippedCount.get();
@@ -135,6 +145,7 @@ public final class IncidentWorkerPool implements AutoCloseable {
      * Returns the number of events that encountered an unexpected exception during handling.
      *
      * @return non-negative count
+     * @implNote Precondition: none. Postcondition: returns the error count at observation.
      */
     public int errorCount() {
         return errorCount.get();
@@ -146,6 +157,8 @@ public final class IncidentWorkerPool implements AutoCloseable {
      * @param event failure event
      * @param decision policy decision
      * @return non-blank claim key
+     * @throws NullPointerException if decision is null or event is null for retry
+     * @implNote Precondition: event and decision are non-null. Postcondition: returns the action identity for deduplication.
      */
     public static String actionKeyFor(FailureEvent event, Decision decision) {
         Action action = decision.action();
@@ -167,6 +180,7 @@ public final class IncidentWorkerPool implements AutoCloseable {
      * @param runKey run identifier
      * @param actionKey action claim key
      * @return {@code true} if the current thread acquired this claim in {@link #processSingle}
+     * @implNote Precondition: none. Postcondition: reports whether this worker owns the matching claim.
      */
     public static boolean holdsActiveClaim(RunKey runKey, String actionKey) {
         if (runKey == null || actionKey == null) {
@@ -213,7 +227,7 @@ public final class IncidentWorkerPool implements AutoCloseable {
             }
             repository.record(outcome);
             processedCount.incrementAndGet();
-        } catch (RuntimeException ex) {
+        } catch (RuntimeException | AssertionError ex) {
             errorCount.incrementAndGet();
             repository.record(new ActionOutcome(
                     runKey,
