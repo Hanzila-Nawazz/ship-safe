@@ -9,6 +9,12 @@ import java.util.Objects;
  *
  * <p>Defensive copies are made on construction and all returned collections are
  * unmodifiable so callers cannot mutate the excerpt after creation.
+ *
+ * <p>AF: sourceName identifies the source, lines are the retained sanitized
+ * physical lines in order, and truncated indicates that the bounds cut content.
+ * RI: sourceName is non-blank; lines is immutable, non-null, has at most
+ * MAX_LINES entries, contains no line breaks or nulls, and joined length is
+ * at most MAX_TOTAL_CHARS.
  */
 public final class LogExcerpt {
 
@@ -46,15 +52,17 @@ public final class LogExcerpt {
         int usedChars = 0;
         boolean wasTruncated = false;
 
-        for (String line : rawLines) {
-            if (line == null) {
-                throw new IllegalArgumentException("rawLines must not contain null elements");
-            }
+        if (rawLines.stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("rawLines must not contain null elements");
+        }
+        String masked = EvidenceSanitizer.mask(String.join("\n", rawLines));
+        List<String> physicalLines = rawLines.isEmpty() ? List.of() : List.of(masked.split("\n", -1));
+        for (String line : physicalLines) {
             if (sanitized.size() >= MAX_LINES) {
                 wasTruncated = true;
                 break;
             }
-            String fullSanitized = EvidenceSanitizer.sanitize(line, Integer.MAX_VALUE);
+            String fullSanitized = line.strip();
             boolean lineTruncated = fullSanitized.length() > MAX_TOTAL_CHARS;
             String safeLine = lineTruncated
                     ? EvidenceSanitizer.sanitize(fullSanitized, MAX_TOTAL_CHARS)
@@ -77,6 +85,7 @@ public final class LogExcerpt {
 
         this.lines = List.copyOf(sanitized);
         this.truncated = wasTruncated;
+        assert checkRep();
     }
 
     /**
@@ -86,6 +95,7 @@ public final class LogExcerpt {
      * @param rawText raw multi-line log text; may be empty
      * @return immutable, bounded {@link LogExcerpt}
      * @throws IllegalArgumentException if {@code sourceName} is blank or {@code rawText} is null
+     * @implNote Precondition: source name is non-blank and text is non-null. Postcondition: returns a bounded immutable excerpt.
      */
     public static LogExcerpt fromText(String sourceName, String rawText) {
         if (rawText == null) {
@@ -102,58 +112,103 @@ public final class LogExcerpt {
      * Returns the log source identifier.
      *
      * @return non-blank source name
+     * @implNote Precondition: valid excerpt. Postcondition: returns its source identity.
      */
     public String sourceName() {
-        return sourceName;
+        assert checkRep();
+        String result = sourceName;
+        assert checkRep();
+        return result;
     }
 
     /**
      * Returns an unmodifiable list of sanitized log lines.
      *
      * @return immutable list of sanitized lines
+     * @implNote Precondition: valid excerpt. Postcondition: returned list cannot mutate the excerpt.
      */
     public List<String> lines() {
-        return lines;
+        assert checkRep();
+        List<String> result = lines;
+        assert checkRep();
+        return result;
     }
 
     /**
      * Indicates whether the original log exceeded line or character bounds.
      *
      * @return {@code true} if lines or characters were truncated
+     * @implNote Precondition: valid excerpt. Postcondition: returns the recorded truncation flag.
      */
     public boolean isTruncated() {
-        return truncated;
+        assert checkRep();
+        boolean result = truncated;
+        assert checkRep();
+        return result;
     }
 
     /**
      * Joins the sanitized lines into a single bounded evidence string.
      *
      * @return bounded, sanitized text suitable for {@link edu.nust.seecs.shipsafe.core.FailureEvent}
+     * @implNote Precondition: valid excerpt. Postcondition: returns the bounded joined lines.
      */
     public String asEvidenceText() {
-        return String.join("\n", lines);
+        assert checkRep();
+        String result = String.join("\n", lines);
+        assert checkRep();
+        return result;
     }
 
+    /**
+     * Compares source identity, retained lines and truncation flag.
+     *
+     * @param obj object to compare, possibly null
+     * @return true if all three recorded values agree
+     * @implNote Precondition: valid excerpt. Postcondition: both objects are unchanged.
+     */
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof LogExcerpt other)) {
-            return false;
-        }
-        return truncated == other.truncated
+        assert checkRep();
+        boolean equal = this == obj || (obj instanceof LogExcerpt other
+                && truncated == other.truncated
                 && sourceName.equals(other.sourceName)
-                && lines.equals(other.lines);
+                && lines.equals(other.lines));
+        assert checkRep();
+        return equal;
     }
 
+    /**
+     * Computes a hash consistent with excerpt equality.
+     *
+     * @return hash of the three recorded values
+     * @implNote Precondition: valid excerpt. Postcondition: excerpt is unchanged.
+     */
     @Override
     public int hashCode() {
-        return Objects.hash(sourceName, lines, truncated);
+        assert checkRep();
+        int result = Objects.hash(sourceName, lines, truncated);
+        assert checkRep();
+        return result;
     }
 
+    /**
+     * Summarizes the source, retained line count and truncation flag.
+     *
+     * @return summary without retained log contents
+     * @implNote Precondition: valid excerpt. Postcondition: excerpt is unchanged.
+     */
     @Override
     public String toString() {
-        return "LogExcerpt[sourceName=" + sourceName + ", lines=" + lines.size() + ", truncated=" + truncated + "]";
+        assert checkRep();
+        String result = "LogExcerpt[sourceName=" + sourceName + ", lines=" + lines.size() + ", truncated=" + truncated + "]";
+        assert checkRep();
+        return result;
+    }
+    private boolean checkRep() {
+        return sourceName != null && !sourceName.isBlank() && lines != null
+                && lines.size() <= MAX_LINES && lines.stream().allMatch(
+                        line -> line != null && line.indexOf('\n') < 0 && line.indexOf('\r') < 0)
+                && String.join("\n", lines).length() <= MAX_TOTAL_CHARS;
     }
 }
