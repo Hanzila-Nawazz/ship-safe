@@ -23,7 +23,15 @@ public record WorkflowJob(
     /**
      * Validates and defensively copies job metadata.
      *
+     * @param jobId numeric or synthetic job identifier
+     * @param name workflow job name
+     * @param status job execution status (e.g., {@code completed})
+     * @param conclusion job conclusion (e.g., {@code failure}, {@code success}, {@code skipped})
+     * @param runAttempt 1-based GitHub Actions run attempt number
+     * @param failedSteps names of failed steps within this job
      * @throws IllegalArgumentException if required identifiers are blank or {@code runAttempt < 1}
+     * @throws NullPointerException if failed steps contain null
+     * @implNote Precondition: identifiers are non-blank, attempt is positive. Postcondition: job metadata is normalized and failed steps immutable.
      */
     public WorkflowJob {
         if (jobId == null || jobId.isBlank()) {
@@ -46,6 +54,7 @@ public record WorkflowJob(
      * Returns whether this job concluded with a failure.
      *
      * @return {@code true} when {@code conclusion} equals {@code "failure"} (case-insensitive)
+     * @implNote Precondition: valid job snapshot. Postcondition: snapshot is unchanged.
      */
     public boolean isFailure() {
         return "failure".equalsIgnoreCase(conclusion);

@@ -25,6 +25,7 @@ public final class SavedLogFailureSource implements FailureSource {
      *
      * @param fixtureDirectory non-null directory containing saved log files
      * @throws IllegalArgumentException if {@code fixtureDirectory} is null
+     * @implNote Precondition: non-null directory path. Postcondition: source reads contained fixture files.
      */
     public SavedLogFailureSource(Path fixtureDirectory) {
         if (fixtureDirectory == null) {
@@ -39,6 +40,8 @@ public final class SavedLogFailureSource implements FailureSource {
      *
      * @param inlineFixtures non-null map of {@code jobId -> rawLog}
      * @throws IllegalArgumentException if {@code inlineFixtures} is null
+     * @throws NullPointerException if map contains null entries
+     * @implNote Precondition: non-null map with non-null entries. Postcondition: fixture map is defensively copied.
      */
     public SavedLogFailureSource(Map<String, String> inlineFixtures) {
         if (inlineFixtures == null) {
@@ -48,6 +51,7 @@ public final class SavedLogFailureSource implements FailureSource {
         this.inlineFixtures = Map.copyOf(inlineFixtures);
     }
 
+    /** {@inheritDoc} */
     @Override
     public FailureEvent load(String repository, String runId, String jobId) {
         if (repository == null || repository.isBlank()
@@ -93,7 +97,11 @@ public final class SavedLogFailureSource implements FailureSource {
                 return null;
             }
             try {
-                return Files.readString(target, StandardCharsets.UTF_8);
+                Path realTarget = target.toRealPath();
+                if (!realTarget.startsWith(fixtureDirectory.toRealPath())) {
+                    return null;
+                }
+                return Files.readString(realTarget, StandardCharsets.UTF_8);
             } catch (IOException ex) {
                 return null;
             }

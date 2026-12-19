@@ -24,6 +24,7 @@ public final class GitHubActionsFailureSource implements FailureSource {
      *
      * @param client non-null GitHub Actions client
      * @throws IllegalArgumentException if {@code client} is null
+     * @implNote Precondition: non-null client. Postcondition: source uses that client for ingestion.
      */
     public GitHubActionsFailureSource(GitHubActionsClient client) {
         if (client == null) {
@@ -32,6 +33,7 @@ public final class GitHubActionsFailureSource implements FailureSource {
         this.client = client;
     }
 
+    /** {@inheritDoc} */
     @Override
     public FailureEvent load(String repository, String runId, String jobId) {
         if (repository == null || repository.isBlank()) {
@@ -90,15 +92,9 @@ public final class GitHubActionsFailureSource implements FailureSource {
     private static WorkflowJob selectJob(List<WorkflowJob> jobs, String requestedJobId) {
         String target = requestedJobId.strip();
         for (WorkflowJob job : jobs) {
-            if (job.jobId().equals(target) || job.name().equalsIgnoreCase(target)) {
+            if ("auto".equalsIgnoreCase(target) ? job.isFailure()
+                    : job.jobId().equals(target) || job.name().equalsIgnoreCase(target)) {
                 return job;
-            }
-        }
-        if ("auto".equalsIgnoreCase(target)) {
-            for (WorkflowJob job : jobs) {
-                if (job.isFailure()) {
-                    return job;
-                }
             }
         }
         return null;

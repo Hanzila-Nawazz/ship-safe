@@ -20,6 +20,9 @@ public interface RepairGateway {
      * @param body pull request description with evidence and validation summary
      * @param updatedFiles non-empty map of file path to updated content
      * @return URL or identifier of the opened pull request
+     * @throws edu.nust.seecs.shipsafe.github.GitHubAdapterException if a GitHub request fails
+     * @throws IllegalArgumentException if repair branch equals base branch
+     * @implNote Precondition: repair branch differs from base; caller has write permission. Postcondition: returns a PR for review; base is untouched.
      */
     String openRepairPullRequest(
             String repository,
@@ -35,6 +38,8 @@ public interface RepairGateway {
      * @param repository repository that owns the repair PR
      * @param pullRequest URL or identifier returned when the repair PR was opened
      * @return merged commit SHA, or empty while waiting for a merge
+     * @throws edu.nust.seecs.shipsafe.github.GitHubAdapterException if the repair query fails
+     * @implNote Precondition: identifiers refer to the opened repair. Postcondition: returns a merge SHA only once observed.
      */
     default Optional<String> findMergedCommit(String repository, String pullRequest) {
         return Optional.empty();
