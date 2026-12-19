@@ -4,6 +4,9 @@ import edu.nust.seecs.shipsafe.core.Action;
 import edu.nust.seecs.shipsafe.core.Decision;
 import edu.nust.seecs.shipsafe.core.FailureEvent;
 import edu.nust.seecs.shipsafe.core.RuleEngine;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 
 /** Applies an ordered deployment policy to normalized failure events. */
@@ -60,6 +63,21 @@ public final class DslRuleEngine implements RuleEngine {
     }
 
     private static boolean matches(Condition condition, FailureEvent event) {
+        Deque<Condition> pending = new ArrayDeque<>();
+        pending.push(condition);
+        while (!pending.isEmpty()) {
+            Condition next = pending.pop();
+            if (next instanceof Condition.And both) {
+                pending.push(both.right());
+                pending.push(both.left());
+            } else if (!matchesComparison(next, event)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean matchesComparison(Condition condition, FailureEvent event) {
         if (condition instanceof Condition.TextEquals comparison) {
             String actual = switch (comparison.field()) {
                 case KIND -> event.kind();
@@ -75,9 +93,6 @@ public final class DslRuleEngine implements RuleEngine {
         }
         if (condition instanceof Condition.BooleanEquals comparison) {
             return event.knownFlaky() == comparison.value();
-        }
-        if (condition instanceof Condition.And both) {
-            return matches(both.left(), event) && matches(both.right(), event);
         }
         throw new IllegalStateException("Unsupported policy condition: " + condition.getClass().getName());
     }

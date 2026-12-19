@@ -4,11 +4,13 @@ import edu.nust.seecs.shipsafe.core.Action;
 import edu.nust.seecs.shipsafe.policy.antlr.ShipSafeRulesBaseVisitor;
 import edu.nust.seecs.shipsafe.policy.antlr.ShipSafeRulesLexer;
 import edu.nust.seecs.shipsafe.policy.antlr.ShipSafeRulesParser;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+
 import org.antlr.v4.runtime.BaseErrorListener;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
@@ -21,6 +23,12 @@ import org.antlr.v4.runtime.Token;
  * A caller can show diagnostics instead of crashing when policy text is malformed.
  */
 public final class DslParser {
+    /**
+     * Creates a stateless DslParser.
+     *
+     * @implNote Precondition: none. Postcondition: ready to parse independent policy texts.
+     */
+    public DslParser() { }
 
     /**
      * Parses one UTF-8 policy's text into ordered rules or source diagnostics.
