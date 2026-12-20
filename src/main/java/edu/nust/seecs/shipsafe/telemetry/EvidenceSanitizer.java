@@ -24,11 +24,18 @@ public final class EvidenceSanitizer {
     private static final Pattern BEARER_PATTERN = Pattern.compile(
             "(?i)(Authorization\\s*:\\s*Bearer\\s+|Bearer\\s+)([A-Za-z0-9._~+/=-]{8,})");
 
+    private static final Pattern BASIC_AUTH_PATTERN = Pattern.compile(
+            "(?i)(Authorization\\s*:\\s*Basic\\s+)[A-Za-z0-9+/=]+");
+
+    private static final Pattern AWS_KEY_PATTERN = Pattern.compile("\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b");
+    private static final Pattern PRIVATE_KEY_PATTERN = Pattern.compile(
+            "(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\\z)");
+
     private static final Pattern BASIC_AUTH_URL_PATTERN = Pattern.compile(
             "(https?://)([^:/\\s@]+:[^@/\\s]+)(@)");
 
     private static final Pattern KEY_VALUE_SECRET_PATTERN = Pattern.compile(
-            "(?im)\\b([A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|PRIVATE_KEY)[A-Z0-9_]*)\\s*([=:])\\s*(\"[^\"]*\"|'[^']*'|[^\\s,;]+)");
+            "(?im)(\\b[A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|PRIVATE_KEY)[A-Z0-9_]*[\\\"']?)[ \\t]*([=:])[ \\t]*(\\\"[^\\\"]*\\\"|'[^']*'|[^\\s,;}]+)");
 
     private EvidenceSanitizer() {
     }
@@ -64,6 +71,16 @@ public final class EvidenceSanitizer {
             return "";
         }
 
+        String masked = mask(raw).strip();
+
+        if (masked.length() <= maxChars) {
+            return masked;
+        }
+        int keep = maxChars - TRUNCATION_SUFFIX.length();
+        return masked.substring(0, keep).stripTrailing() + TRUNCATION_SUFFIX;
+    }
+    // Preserve physical line boundaries until the excerpt applies its own bounds.
+    static String mask(String raw) {
         String normalized = raw.replace("\r\n", "\n").replace('\r', '\n');
         StringBuilder cleaned = new StringBuilder(normalized.length());
         for (int i = 0; i < normalized.length(); i++) {
@@ -74,15 +91,12 @@ public final class EvidenceSanitizer {
         }
 
         String masked = GITHUB_TOKEN_PATTERN.matcher(cleaned.toString()).replaceAll(REDACTED);
+        masked = PRIVATE_KEY_PATTERN.matcher(masked).replaceAll(REDACTED);
+        masked = AWS_KEY_PATTERN.matcher(masked).replaceAll(REDACTED);
+        masked = BASIC_AUTH_PATTERN.matcher(masked).replaceAll("$1" + REDACTED);
         masked = BEARER_PATTERN.matcher(masked).replaceAll("$1" + REDACTED);
         masked = BASIC_AUTH_URL_PATTERN.matcher(masked).replaceAll("$1" + REDACTED + "$3");
         masked = KEY_VALUE_SECRET_PATTERN.matcher(masked).replaceAll("$1$2" + REDACTED);
-        masked = masked.strip();
-
-        if (masked.length() <= maxChars) {
-            return masked;
-        }
-        int keep = maxChars - TRUNCATION_SUFFIX.length();
-        return masked.substring(0, keep).stripTrailing() + TRUNCATION_SUFFIX;
+        return masked;
     }
 }

@@ -40,8 +40,12 @@ public interface AdviceProvider {
         /**
          * Validates the text fields in the recommendation.
          *
+         * @param possibleCause possible explanation for the failure
+         * @param nextCheck concrete check for the developer
+         * @param evidenceQuote exact excerpt from the provider request
+         * @param uncertainty what the available evidence leaves open
          * @throws IllegalArgumentException if any field is blank or exceeds 1,200 characters
-         * @implNote Postcondition: every field contains bounded text.
+         * @implNote Precondition: each field is non-blank and at most 1,200 characters. Postcondition: every field contains bounded text.
          */
         public Recommendation {
             requireText(possibleCause);

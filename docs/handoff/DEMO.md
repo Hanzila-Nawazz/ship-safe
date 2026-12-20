@@ -4,26 +4,49 @@ Use the same reviewed commit for the build, rehearsal, and submission evidence. 
 
 ## 1. Build and run the tests
 
-Use JDK 17 or newer and run from the repository root. The first run downloads Maven dependencies.
+Use JDK 17 or newer from the repository root. The first build downloads Maven and dependencies.
+
+Windows PowerShell:
 
 ```powershell
-git rev-parse --short HEAD
-$env:SHIPSAFE_RUN_LIVE_ADVICE = 'false'
-$env:SHIPSAFE_RUN_OLLAMA_ADVICE = 'false'
 .\mvnw.cmd -B -DargLine=-ea clean verify
-.\mvnw.cmd -B dependency:build-classpath '-DincludeScope=runtime' '-Dmdep.outputFile=target/runtime-classpath.txt'
-$runtimeDependencies = (Get-Content -Raw target/runtime-classpath.txt).Trim()
-$shipSafeClassPath = "target/classes;$runtimeDependencies"
 ```
 
-The final-polish checks pass **73 tests** with **2 optional model smoke tests skipped**. Maven reports 75 total. The offline suite uses saved inputs, a stand-in model, and local HTTP servers.
+Linux/macOS:
+
+```bash
+sh ./mvnw -B -DargLine=-ea clean verify
+```
+
+The suite contains **119 tests**, including two optional model smoke tests. The default build creates `target/ship-safe.jar`.
 
 ## 2. Run the repeatable CLI demo
 
 ```powershell
-java -ea -cp $shipSafeClassPath edu.nust.seecs.shipsafe.ShipSafe
-java -ea -cp $shipSafeClassPath edu.nust.seecs.shipsafe.ShipSafe --demo
+java -ea -jar target/ship-safe.jar
+java -ea -jar target/ship-safe.jar --demo
+java -ea -jar target/ship-safe.jar --policy src/policy/deployment_rules.dsl
+java -ea -jar target/ship-safe.jar --stream 12
+java -ea -jar target/ship-safe.jar --diagnose
+' rule broken ' | Set-Content -Encoding ascii target/invalid.dsl
+java -ea -jar target/ship-safe.jar --policy target/invalid.dsl
+$LASTEXITCODE
 ```
+
+Linux:
+
+```bash
+java -ea -jar target/ship-safe.jar
+java -ea -jar target/ship-safe.jar --demo
+java -ea -jar target/ship-safe.jar --policy src/policy/deployment_rules.dsl
+java -ea -jar target/ship-safe.jar --stream 12
+java -ea -jar target/ship-safe.jar --diagnose
+printf 'rule broken\n' > target/invalid.dsl
+java -ea -jar target/ship-safe.jar --policy target/invalid.dsl
+echo $?
+```
+
+The invalid policy prints line:column diagnostics and exits nonzero. The stream prints live worker decisions followed by a reproducible run-ordered summary and final counts; the diagnosis shows the compile failure reached through package and deploy. Actual outputs are in [CLI runs](../evidence/runs/cli.txt).
 
 The first command reports ten policy rules. The demo processes four incidents and skips one duplicate. Expect two escalations, a retry that resolves on attempt two, and an allowlisted repair proposal. The displayed repair URL belongs to the offline simulation. [Operations design](../architecture/B8_OPERATIONS_DESIGN.md)
 
@@ -37,11 +60,22 @@ $env:GITHUB_TOKEN = [pscredential]::new('github', $secret).GetNetworkCredential(
 Remove-Variable secret
 try {
     foreach ($job in @('150665448492', '150665448812', '150665448949')) {
-        java -ea -cp $shipSafeClassPath edu.nust.seecs.shipsafe.ShipSafe --github Hanzila-Nawazz/ship-safe-failure-demo 48984716873 $job
+        java -ea -jar target/ship-safe.jar --github Hanzila-Nawazz/ship-safe-failure-demo 48984716873 $job
     }
 } finally {
     Remove-Item Env:GITHUB_TOKEN
 }
+```
+
+Linux equivalent for the live read-only check (requires network access):
+
+```bash
+read -rs -p 'GitHub token: ' GITHUB_TOKEN
+export GITHUB_TOKEN
+for job in 150665448492 150665448812 150665448949; do
+    java -ea -jar target/ship-safe.jar --github Hanzila-Nawazz/ship-safe-failure-demo 48984716873 "$job"
+done
+unset GITHUB_TOKEN
 ```
 
 | Job | Matched rule and decision | Expected evidence |
@@ -54,7 +88,7 @@ Use the [saved GitHub excerpts](../../src/test/resources/github-actions/demo-fai
 
 ## 4. Show the course requirements
 
-Run the focused tests from the repository root using `.\mvnw.cmd -DargLine=-ea -Dtest=ClassName test`.
+Run the focused tests from the repository root using `.\mvnw.cmd -DargLine=-ea -Dtest=ClassName test` on PowerShell or `sh ./mvnw -B -DargLine=-ea -Dtest=ClassName test` on Linux.
 
 | Show | Test class | Expected result |
 | --- | --- | --- |

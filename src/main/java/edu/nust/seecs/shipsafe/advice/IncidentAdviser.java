@@ -5,6 +5,7 @@ import edu.nust.seecs.shipsafe.advice.AdviceProvider.Request;
 import edu.nust.seecs.shipsafe.core.Action;
 import edu.nust.seecs.shipsafe.core.Decision;
 import edu.nust.seecs.shipsafe.core.FailureEvent;
+
 import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
@@ -21,7 +22,7 @@ public final class IncidentAdviser {
      *
      * @param provider model provider for developer advice
      * @throws NullPointerException if provider is null
-     * @implNote Postcondition: constructing the adviser makes no provider request.
+     * @implNote Precondition: provider is non-null. Postcondition: construction makes no provider request.
      */
     public IncidentAdviser(AdviceProvider provider) {
         this.provider = Objects.requireNonNull(provider, "provider");
@@ -57,7 +58,7 @@ public final class IncidentAdviser {
                 return withoutAdvice(decision, Status.UNGROUNDED);
             }
             return new Result(decision, Status.AVAILABLE, Optional.of(proposed));
-        } catch (IOException unavailable) {
+        } catch (IOException | RuntimeException unavailable) {
             return withoutAdvice(decision, Status.PROVIDER_UNAVAILABLE);
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
@@ -79,7 +80,16 @@ public final class IncidentAdviser {
 
     /** Outcome of the optional advice request. */
     public enum Status {
-        AVAILABLE, NOT_APPLICABLE, NO_EVIDENCE, UNGROUNDED, PROVIDER_UNAVAILABLE
+        /** A grounded recommendation was returned. */
+        AVAILABLE,
+        /** The decision does not request escalation. */
+        NOT_APPLICABLE,
+        /** No evidence is available for advice. */
+        NO_EVIDENCE,
+        /** Recommendation did not quote supplied evidence. */
+        UNGROUNDED,
+        /** Provider request failed or was interrupted. */
+        PROVIDER_UNAVAILABLE
     }
 
     /**
@@ -93,9 +103,12 @@ public final class IncidentAdviser {
         /**
          * Checks that the availability status agrees with the result.
          *
+         * @param decision original policy decision
+         * @param status availability of the recommendation
+         * @param recommendation developer-facing recommendation, when available
          * @throws NullPointerException if any result component is null
          * @throws IllegalArgumentException if advice is present for an unavailable status or vice versa
-         * @implNote Postcondition: recommendation is present exactly when status is AVAILABLE.
+         * @implNote Precondition: all result fields are non-null and consistent. Postcondition: recommendation is present exactly when status is AVAILABLE.
          */
         public Result {
             Objects.requireNonNull(decision, "decision");

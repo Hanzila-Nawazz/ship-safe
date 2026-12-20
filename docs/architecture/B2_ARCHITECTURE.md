@@ -15,7 +15,9 @@ flowchart LR
     SRC --> EV[FailureEvent]
     DSL[deployment_rules.dsl] --> PAR[ANTLR parser and AST]
     PAR --> ENG[RuleEngine]
-    EV --> ENG
+    EV --> Q[FailureEventQueue]
+    Q --> W[IncidentWorkerPool]
+    W --> ENG
     ENG --> DEC[Decision with typed Action]
     DEC --> EX[Action executor]
     EV --> EX
@@ -51,7 +53,7 @@ classDiagram
       +evaluate(event) Decision
     }
     class DslParser {
-      +parse(policyText) RuleSet
+      +parse(policyText) ParseResult
     }
     class Decision {
       +ruleName String
@@ -61,34 +63,80 @@ classDiagram
     class Action {
       <<sealed interface>>
     }
+    class Retry {
+      +delaySeconds int
+    }
+    class ProposeFix {
+      +fixerName String
+    }
+    class Suggest {
+      +message String
+    }
+    class Escalate {
+      +message String
+    }
+    Action <|.. Retry
+    Action <|.. ProposeFix
+    Action <|.. Suggest
+    Action <|.. Escalate
+    class DslRuleEngine
+    class RuleSet
+    class ParseResult
+    class FailureEventQueue {
+      +offer(event) boolean
+      +poll(timeout, unit) FailureEvent
+    }
+    class ActionHandler {
+      +handle(event, decision) ActionOutcome
+    }
+    class IncidentWorkerPool {
+      +start() void
+      +stopAndAwait(timeout, unit) boolean
+    }
+    class GitHubActionsFailureSource
+    class SavedLogFailureSource
+    class GuardedActionExecutor
     class ActionExecutor {
       +execute(event, decision) ActionOutcome
     }
     class RunStateRepository {
-      +claim(runId, action) boolean
+      +claim(RunKey, actionKey) boolean
       +record(outcome) void
     }
     class WorkflowGraph {
       +findRootCause(jobId) Diagnosis
     }
     FailureSource --> FailureEvent
-    DslParser --> RuleEngine
+    DslParser --> ParseResult
+    ParseResult --> RuleSet
+    DslRuleEngine ..> RuleSet
+    RuleEngine <|.. DslRuleEngine
+    FailureSource <|.. GitHubActionsFailureSource
+    FailureSource <|.. SavedLogFailureSource
+    ActionExecutor <|.. GuardedActionExecutor
+    IncidentWorkerPool --> FailureEventQueue
+    FailureEventQueue --> FailureEvent
+    IncidentWorkerPool --> RuleEngine
+    IncidentWorkerPool --> RunStateRepository
+    IncidentWorkerPool --> ActionHandler
+    ShipSafe ..> GuardedActionExecutor
     RuleEngine --> FailureEvent
     RuleEngine --> Decision
     Decision --> Action
     ActionExecutor --> Decision
-    ActionExecutor --> RunStateRepository
-    FailureSource --> WorkflowGraph
+    GuardedActionExecutor --> RunStateRepository
+    ShipSafe --> WorkflowGraph
+    ShipSafe --> IncidentWorkerPool
 ```
 
-The class diagram shows the B2 design with the B7 diagnosis return type. The B5 branch implements `DslParser`, and the B6 branch implements `RuleEngine` as `DslRuleEngine`. `ActionExecutor` and `RunStateRepository` remain later milestones. The [B7 implementation](B7_ROOT_CAUSE_PLAN.md) returns a diagnosis with candidates, dependency paths, and uncertainty. The B2 Java contracts are in `src/main/java/edu/nust/seecs/shipsafe/core/`.
+The diagram reflects the implemented parser, rule collection, evaluator, source adapters, queue, worker pool, guarded action executor and separate recursive diagnosis graph. The [thread safety argument](THREAD_SAFETY.md) describes synchronization and message passing. The [B7 implementation](B7_ROOT_CAUSE_PLAN.md) returns candidate failures, dependency paths and uncertainty.
 
 ## Implemented B2 contracts
 
 | Contract | Producer and consumer | Meaning and boundary |
 | --- | --- | --- |
 | `FailureSource.load(repository, runId, jobId)` | Aryan's GitHub/fixture adapters produce `FailureEvent`; Hanzila's policy engine consumes it. | Input adapter normalizes logs, masks secrets, and supplies a valid event. Loading does not decide or act. |
-| `FailureEvent` | Shared immutable handoff value. | Carries the four exact Assignment 2 fields plus repository/run/job identifiers and sanitized evidence. Unknown `kind` is allowed so the engine can escalate. Negative attempts and missing required fields are rejected. B3 will strengthen evidence limits and input validation. |
+| `FailureEvent` | Shared immutable handoff value. | Carries the four exact Assignment 2 fields plus repository/run/job identifiers and sanitized evidence. Unknown `kind` is allowed so the engine can escalate. Negative attempts and missing required fields are rejected. Telemetry ingestion sanitizes and bounds evidence. |
 | `RuleEngine.evaluate(event)` | Hanzila implements; Aryan can call it without parsing DSL text. | Select highest matching priority, then file order. Returns `DEFAULT` escalation when no rule matches. No network, retry, or PR side effects. |
 | `Decision` and `Action` | Engine produces; executor consumes. | A decision names the matched rule and reason. Typed actions are `Retry`, `ProposeFix`, `Suggest`, and `Escalate`, matching Assignment 2. Constructing one does not execute it. |
 

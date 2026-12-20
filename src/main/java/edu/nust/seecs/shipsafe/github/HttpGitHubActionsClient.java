@@ -1,9 +1,5 @@
 package edu.nust.seecs.shipsafe.github;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -13,8 +9,15 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * JDK {@link HttpClient}-based implementation of {@link GitHubActionsClient}
@@ -34,6 +37,7 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
      * Creates a client using the public GitHub API base and an optional bearer token.
      *
      * @param token GitHub token (may be null or blank for public read-only queries)
+     * @implNote Precondition: token may be absent. Postcondition: client configured for public API.
      */
     public HttpGitHubActionsClient(String token) {
         this(DEFAULT_API_BASE, token);
@@ -44,6 +48,8 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
      *
      * @param apiBase base URL such as {@code https://api.github.com}
      * @param token optional GitHub token
+     * @throws IllegalArgumentException if API base is blank
+     * @implNote Precondition: API base is non-blank. Postcondition: configured client makes no request during construction.
      */
     public HttpGitHubActionsClient(String apiBase, String token) {
         if (apiBase == null || apiBase.isBlank()) {
@@ -57,19 +63,42 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
                 .build();
     }
 
+    /** {@inheritDoc} */
     @Override
     public List<WorkflowJob> listRunJobs(String repository, String runId) {
         validateRepoAndId(repository, runId, "runId");
         String url = apiBase + "/repos/" + repository.strip() + "/actions/runs/" + runId.strip() + "/jobs?per_page=100";
-        HttpResponse<String> response = sendGet(url);
-        if (response.statusCode() >= 400) {
-            throw new GitHubAdapterException(
-                    response.statusCode(),
-                    "GitHub jobs API returned HTTP " + response.statusCode() + " for run " + runId);
+        List<WorkflowJob> jobs = new ArrayList<>();
+        Set<String> visited = new HashSet<>();
+        while (url != null && visited.add(url)) {
+            HttpResponse<String> response = sendGet(url);
+            if (response.statusCode() != 200) {
+                throw new GitHubAdapterException(response.statusCode(),
+                        "GitHub jobs API returned HTTP " + response.statusCode() + " for run " + runId);
+            }
+            jobs.addAll(parseJobsJson(response.body()));
+            url = nextPage(response, url);
         }
-        return parseJobsJson(response.body());
+        return List.copyOf(jobs);
     }
 
+    private static String nextPage(HttpResponse<String> response, String currentUrl) {
+        for (String header : response.headers().allValues("Link")) {
+            var matcher = Pattern.compile("<([^>]+)>;\\s*rel=\"next\"").matcher(header);
+            if (matcher.find()) {
+                URI current = URI.create(currentUrl);
+                URI next = current.resolve(matcher.group(1));
+                if (!current.getScheme().equals(next.getScheme())
+                        || !current.getAuthority().equals(next.getAuthority())) {
+                    throw new GitHubAdapterException(-1, "Invalid jobs pagination origin");
+                }
+                return next.toString();
+            }
+        }
+        return null;
+    }
+
+    /** {@inheritDoc} */
     @Override
     public String fetchJobLog(String repository, String jobId) {
         validateRepoAndId(repository, jobId, "jobId");
@@ -83,6 +112,7 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
         return response.body() == null ? "" : response.body();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void rerunFailedJobs(String repository, String runId) {
         validateRepoAndId(repository, runId, "runId");
@@ -96,18 +126,20 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
             builder.header("Authorization", "Bearer " + token);
         }
         HttpResponse<String> response = execute(builder.build());
-        if (response.statusCode() >= 400) {
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
             throw new GitHubAdapterException(
                     response.statusCode(),
                     "GitHub rerun-failed-jobs returned HTTP " + response.statusCode() + " for run " + runId);
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public String fetchRunConclusion(String repository, String runId) {
         return fetchRunAttemptStatus(repository, runId).conclusion();
     }
 
+    /** {@inheritDoc} */
     @Override
     public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
         JsonNode root = fetchRun(repository, runId);
@@ -117,6 +149,7 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
         return new RunAttemptStatus(runAttempt, status, conclusion);
     }
 
+    /** {@inheritDoc} */
     @Override
     public Optional<String> findRepairRun(String repository, String originalRunId, String baseBranch,
             String mergeCommit) {
@@ -235,7 +268,7 @@ public final class HttpGitHubActionsClient implements GitHubActionsClient {
     }
 
     private static void validateRepoAndId(String repository, String id, String idName) {
-        if (repository == null || repository.isBlank() || !repository.contains("/")) {
+        if (repository == null || repository.isBlank() || !repository.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) {
             throw new IllegalArgumentException("repository must be in owner/name form");
         }
         if (id == null || id.isBlank()) {

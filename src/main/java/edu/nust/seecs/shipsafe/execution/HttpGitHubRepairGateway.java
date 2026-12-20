@@ -1,20 +1,24 @@
 package edu.nust.seecs.shipsafe.execution;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.nust.seecs.shipsafe.github.GitHubAdapterException;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * {@link RepairGateway} backed by the GitHub REST API. Creates a dedicated
@@ -35,6 +39,8 @@ public final class HttpGitHubRepairGateway implements RepairGateway {
      * Creates a repair gateway using the public GitHub REST API.
      *
      * @param token GitHub token with {@code contents:write} and {@code pull_requests:write}
+     * @throws IllegalArgumentException if token is blank
+     * @implNote Precondition: valid non-blank token. Postcondition: configured public API gateway.
      */
     public HttpGitHubRepairGateway(String token) {
         this(DEFAULT_API_BASE, token);
@@ -45,6 +51,8 @@ public final class HttpGitHubRepairGateway implements RepairGateway {
      *
      * @param apiBase GitHub REST API base URL
      * @param token GitHub token
+     * @throws IllegalArgumentException if base or token is blank
+     * @implNote Precondition: base and token are non-blank. Postcondition: configured gateway makes no request.
      */
     public HttpGitHubRepairGateway(String apiBase, String token) {
         if (apiBase == null || apiBase.isBlank()) {
@@ -60,6 +68,7 @@ public final class HttpGitHubRepairGateway implements RepairGateway {
                 .build();
     }
 
+    /** {@inheritDoc} */
     @Override
     public String openRepairPullRequest(
             String repository,
@@ -81,6 +90,7 @@ public final class HttpGitHubRepairGateway implements RepairGateway {
         return createPullRequest(repository, baseBranch, repairBranch, title, body);
     }
 
+    /** {@inheritDoc} */
     @Override
     public Optional<String> findMergedCommit(String repository, String pullRequest) {
         String number = pullRequest.substring(pullRequest.lastIndexOf('/') + 1);
@@ -129,7 +139,7 @@ public final class HttpGitHubRepairGateway implements RepairGateway {
         Map<String, Object> payload = Map.of("ref", "refs/heads/" + branch, "sha", sha);
         HttpResponse<String> response = sendJson("POST",
                 apiBase + "/repos/" + repository + "/git/refs", payload);
-        if (response.statusCode() >= 400 && response.statusCode() != 422) {
+        if (response.statusCode() != 201) {
             throw new GitHubAdapterException(response.statusCode(),
                     "Failed to create repair branch " + branch + " (HTTP " + response.statusCode() + ")");
         }
@@ -145,16 +155,22 @@ public final class HttpGitHubRepairGateway implements RepairGateway {
             payload.put("sha", existingSha);
         }
         HttpResponse<String> response = sendJson("PUT",
-                apiBase + "/repos/" + repository + "/contents/" + path, payload);
+                apiBase + "/repos/" + repository + "/contents/" + encodePath(path), payload);
         if (response.statusCode() >= 400) {
             throw new GitHubAdapterException(response.statusCode(),
                     "Failed to commit " + path + " (HTTP " + response.statusCode() + ")");
         }
     }
 
+    private static String encodePath(String path) {
+        return Arrays.stream(path.split("/", -1))
+                .map(segment -> URLEncoder.encode(segment, StandardCharsets.UTF_8).replace("+", "%20"))
+                .collect(Collectors.joining("/"));
+    }
+
     private String fetchExistingFileSha(String repository, String branch, String path) {
         HttpResponse<String> response = sendJson("GET",
-                apiBase + "/repos/" + repository + "/contents/" + path + "?ref=" + branch, null);
+                apiBase + "/repos/" + repository + "/contents/" + encodePath(path) + "?ref=" + URLEncoder.encode(branch, StandardCharsets.UTF_8), null);
         if (response.statusCode() != 200) {
             return null;
         }

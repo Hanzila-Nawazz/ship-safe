@@ -15,6 +15,8 @@ public interface ActionExecutor {
      * @param event non-null normalized failure event
      * @param decision non-null policy decision
      * @return non-null {@link ActionOutcome} audit record
+     * @throws IllegalArgumentException for null event or decision
+     * @implNote Precondition: event and decision are non-null. Postcondition: executes a claimed permissible action or returns an escalation; duplicates leave recorded status intact.
      */
     ActionOutcome execute(FailureEvent event, Decision decision);
 }

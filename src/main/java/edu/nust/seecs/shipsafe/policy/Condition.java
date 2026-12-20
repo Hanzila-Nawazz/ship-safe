@@ -9,7 +9,12 @@ public sealed interface Condition permits Condition.TextEquals,
         Condition.BooleanEquals, Condition.And {
 
     /** Text fields supported by the submitted rules. */
-    enum TextField { KIND, STAGE }
+    enum TextField {
+        /** Failure category. */
+        KIND,
+        /** Pipeline stage. */
+        STAGE
+    }
 
     /**
      * Tests a text field for equality with a non-blank value.
@@ -21,6 +26,8 @@ public sealed interface Condition permits Condition.TextEquals,
         /**
          * Validates a text comparison.
          *
+         * @param field the kind or stage field
+         * @param value the expected text
          * @throws IllegalArgumentException if the field is null or the value is blank
          * @implNote Precondition: none. Postcondition: both components are valid and immutable.
          */
@@ -40,6 +47,7 @@ public sealed interface Condition permits Condition.TextEquals,
         /**
          * Validates the retry comparison limit.
          *
+         * @param limit non-negative exclusive upper bound
          * @throws IllegalArgumentException if the limit is negative
          * @implNote Precondition: none. Postcondition: limit is non-negative.
          */
@@ -59,6 +67,7 @@ public sealed interface Condition permits Condition.TextEquals,
         /**
          * Validates the expected retry count.
          *
+         * @param value non-negative expected count
          * @throws IllegalArgumentException if the value is negative
          * @implNote Precondition: none. Postcondition: value is non-negative.
          */
@@ -86,6 +95,8 @@ public sealed interface Condition permits Condition.TextEquals,
         /**
          * Validates the two child conditions.
          *
+         * @param left first condition
+         * @param right second condition
          * @throws IllegalArgumentException if either child is null
          * @implNote Precondition: none. Postcondition: both children are non-null immutable values.
          */

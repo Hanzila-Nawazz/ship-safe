@@ -14,6 +14,8 @@ public record ParseResult(Optional<RuleSet> ruleSet, List<ParseDiagnostic> diagn
     /**
      * Checks that success and failure cannot be represented at the same time.
      *
+     * @param ruleSet complete policy when parsing succeeds
+     * @param diagnostics immutable list of problems when parsing fails
      * @throws IllegalArgumentException if the result is incomplete or contradictory
      * @implNote Precondition: none. Postcondition: exactly one of a policy or diagnostics exists.
      */

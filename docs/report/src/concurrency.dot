@@ -1,0 +1,13 @@
+digraph Concurrent {
+ graph [rankdir=TB, bgcolor="white", pad=.15, nodesep=.3, ranksep=.45];
+ node [shape=box, style="rounded,filled", fillcolor="#eff5fa", color="#526b80", fontname="DejaVu Sans", fontsize=13];
+ edge [fontname="DejaVu Sans", fontsize=11, color="#526b80"];
+ producer [label="Producer\nseed 314"]; q [label="LinkedBlockingQueue\nimmutable events"];
+ w1 [label="Worker 1"]; w2 [label="Worker 2"]; w3 [label="Worker 3"];
+ repo [label="RunStateRepository\nsynchronized claim / record"];
+ a [label="Follow-up run A\nlock A"]; b [label="Follow-up run B\nlock B"];
+ pollA [label="HTTP / sleep A"]; pollB [label="HTTP / sleep B"];
+ producer -> q; q -> {w1 w2 w3}; {w1 w2 w3} -> repo;
+ a -> pollA; b -> pollB; pollA -> repo [label="terminal record"]; pollB -> repo [label="terminal record"];
+ {rank=same; w1; w2; w3} {rank=same; a; b} {rank=same; pollA; pollB}
+}

@@ -12,6 +12,9 @@ public record ParseDiagnostic(int line, int column, String message) {
     /**
      * Validates a diagnostic before it is shown to a user.
      *
+     * @param line one-based line number
+     * @param column one-based column number
+     * @param message description of the problem
      * @throws IllegalArgumentException if location or message is invalid
      * @implNote Precondition: none. Postcondition: the diagnostic is an immutable valid value.
      */

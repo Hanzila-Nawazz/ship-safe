@@ -17,7 +17,12 @@ public record FixProposal(
     /**
      * Validates and defensively copies the proposed file map.
      *
+     * @param fixerName allowlisted fixer name
+     * @param summary concise description of the deterministic edits
+     * @param updatedFiles unmodifiable map of relative path to updated file content
      * @throws IllegalArgumentException if required fields are blank or null
+     * @throws NullPointerException if file map contains null keys or values
+     * @implNote Precondition: non-blank name and summary, non-null file map. Postcondition: immutable file map.
      */
     public FixProposal {
         if (fixerName == null || fixerName.isBlank()) {

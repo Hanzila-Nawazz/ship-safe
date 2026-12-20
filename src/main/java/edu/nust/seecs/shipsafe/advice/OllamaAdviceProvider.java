@@ -1,9 +1,5 @@
 package edu.nust.seecs.shipsafe.advice;
 
-import static edu.nust.seecs.shipsafe.advice.AdviceJson.JSON;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -11,6 +7,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Objects;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import static edu.nust.seecs.shipsafe.advice.AdviceJson.JSON;
 
 /** Requests structured incident advice from a local Ollama model. */
 public final class OllamaAdviceProvider implements AdviceProvider {
@@ -25,7 +26,7 @@ public final class OllamaAdviceProvider implements AdviceProvider {
      *
      * @param model name of a model installed in local Ollama
      * @throws IllegalArgumentException if the model is missing or names a cloud model
-     * @implNote Postcondition: requests go to the local Ollama process without API credentials.
+     * @implNote Precondition: model is non-blank. Postcondition: provider sends requests to the local process.
      */
     public OllamaAdviceProvider(String model) {
         this(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build(), LOCAL_CHAT, model);

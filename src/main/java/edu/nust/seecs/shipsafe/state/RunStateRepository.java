@@ -38,6 +38,7 @@ public final class RunStateRepository {
 
     /**
      * Creates an empty run-state repository.
+     * @implNote Precondition: none. Postcondition: repository is empty.
      */
     public RunStateRepository() {
         assert checkRep();
@@ -151,6 +152,7 @@ public final class RunStateRepository {
      * Returns the number of tracked runs.
      *
      * @return non-negative run count
+     * @implNote Precondition: none. Postcondition: returns the count at the monitor-protected observation.
      */
     public synchronized int size() {
         assert checkRep();

@@ -1,0 +1,27 @@
+digraph Classes {
+ graph [rankdir=TB, bgcolor="white", pad=.1, nodesep=.18, ranksep=.35, splines=polyline];
+ node [shape=box, fontname="DejaVu Sans", fontsize=12, style=filled, fillcolor="#eff5fa", color="#526b80"];
+ edge [fontname="DejaVu Sans", fontsize=10, color="#526b80"];
+ source [label="«interface» FailureSource\nload()"];
+ worker [label="IncidentWorkerPool\nprocessSingle()"];
+ event [label="FailureEvent\nrepo, runId, jobId\nkind, stage, attempts\nevidence"];
+ engine [label="«interface» RuleEngine\nevaluate()"];
+ exec [label="GuardedActionExecutor\nexecute(), verifyFollowUp()"];
+ state [label="RunStateRepository\nclaim(), record(), find()"];
+ dsl [label="DslRuleEngine\nevaluate()"];
+ decision [label="Decision\nruleName, action, reason"];
+ rules [label="RuleSet\nList of PolicyRule"];
+ rule [label="PolicyRule\npriority, condition, action"];
+ action [label="«sealed» Action"];
+ retry [label="Retry\ndelaySeconds"]; repair [label="ProposeFix\nfixerName"]; suggest [label="Suggest\nmessage"]; escalate [label="Escalate\nmessage"];
+ {rank=same; source; event; source -> event [style=invis]}
+ {rank=same; engine; exec; engine -> exec [style=invis]}
+ {rank=same; dsl; decision; dsl -> decision [style=invis]}
+ {rank=same; rules; rule; rules -> rule [style=invis]}
+ {rank=same; retry; repair; suggest; escalate}
+ source -> event [constraint=false]; event -> worker [dir=back]; worker -> engine; worker -> exec; exec -> state;
+ engine -> dsl [dir=back, arrowtail=empty, style=dashed]; engine -> decision;
+ dsl -> rules; rules -> rule [arrowtail=diamond, dir=both, arrowhead=none, constraint=false];
+ rule -> action; decision -> action;
+ action -> {retry repair suggest escalate} [dir=back, arrowtail=empty];
+}

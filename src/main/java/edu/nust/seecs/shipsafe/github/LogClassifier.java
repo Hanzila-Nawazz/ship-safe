@@ -29,10 +29,10 @@ public final class LogClassifier {
     private static final Pattern TERMINAL_ESCAPE = Pattern.compile("\\x1b\\[[0-?]*[ -/]*[@-~]");
 
     private static final Pattern COMPILE_ERROR_LINE = Pattern.compile(
-            "(?im)(?:^\\S+\\.java:\\d+: error:|COMPILATION ERROR|cannot find symbol|incompatible types)");
+            "(?im)(?:^\\s*(?:\\d{4}-\\d{2}-\\d{2}T\\S+Z )?\\S+\\.java:\\d+: error:|\\[ERROR\\]\\s+[^\\n]+\\.java:\\[\\d+,\\d+\\]|COMPILATION ERROR|cannot find symbol|incompatible types)");
 
     private static final Pattern TEST_FAILURE_LINE = Pattern.compile(
-            "(?im)(?:AssertionError|AssertionFailedError|Tests run:.*Failures:\\s*[1-9]|FAILURES!!!|Test\\s+\\S+\\s+FAILED)");
+            "(?im)(?:AssertionError|AssertionFailedError|Tests run:.*(?:Failures|Errors):\\s*[1-9]|FAILURES!!!|Test\\s+\\S+\\s+FAILED)");
 
     private static final Pattern MISSING_SECRET_LINE = Pattern.compile(
             "(?im)(?:Required deployment secret\\s+\\S+\\s+is missing|missing secret|secret\\s+\\S+\\s+(?:is\\s+)?(?:missing|not set|not found))");
@@ -41,7 +41,7 @@ public final class LogClassifier {
             "(?im)(?:Resource not accessible by integration|Permission denied|403 Forbidden|insufficient permissions)");
 
     private static final Pattern VULNERABILITY_LINE = Pattern.compile(
-            "(?im)(?:CVE-\\d{4}-\\d+|dependency vulnerability|critical severity|high severity advisory)");
+            "(?im)(?:CVE-\\d{4}-\\d+|dependency vulnerability|\\b(?:(\\d+)\\s+)?(?:critical|high) severity\\b)");
 
     private static final Pattern HEALTH_CHECK_LINE = Pattern.compile(
             "(?im)(?:health\\s*check\\s*failed|/health\\s+returned\\s+5\\d\\d|readiness probe failed)");
@@ -53,10 +53,10 @@ public final class LogClassifier {
             "(?im)(?:API rate limit exceeded|secondary rate limit|429 Too Many Requests)");
 
     private static final Pattern FORMAT_VIOLATION_LINE = Pattern.compile(
-            "(?im)(?:SpotlessCheck|format violation|formatting check failed|import order violation|checkstyle violation)");
+            "(?im)(?:SpotlessCheck[^\\n]*(?:failed|failure)|format violation|formatting check failed|import order violation|checkstyle violation)");
 
     private static final Pattern FLAKY_MARKER_LINE = Pattern.compile(
-            "(?im)(?:KNOWN_FLAKY|@Flaky|known flaky test)");
+            "(?im)(?:KNOWN_FLAKY(?:\\s*=\\s*true\\b|(?=\\s*$))|@Flaky|known flaky test)");
 
     private LogClassifier() {
     }
@@ -68,6 +68,7 @@ public final class LogClassifier {
      *
      * @param rawLog raw job or step log
      * @return runner output excluding echoed script lines
+     * @implNote Precondition: none. Postcondition: echoed script headers are excluded; input is unchanged.
      */
     public static String extractRunnerOutput(String rawLog) {
         if (rawLog == null || rawLog.isBlank()) {
@@ -98,9 +99,6 @@ public final class LogClassifier {
             if (inEchoedScript) {
                 String trimmed = content.stripLeading();
                 if (trimmed.startsWith("shell:") || trimmed.startsWith("env:")) {
-                    if (trimmed.startsWith("shell:")) {
-                        inEchoedScript = false;
-                    }
                     continue;
                 }
                 if (content.startsWith("  ")) {
@@ -119,6 +117,7 @@ public final class LogClassifier {
      * @param jobName workflow job name (used as a stage hint when clear)
      * @param rawLog raw step/job log
      * @return normalized {@link Classification}
+     * @implNote Precondition: none. Postcondition: returns a normalized classification without external actions.
      */
     public static Classification classify(String jobName, String rawLog) {
         String runnerOutput = extractRunnerOutput(rawLog);
@@ -132,8 +131,12 @@ public final class LogClassifier {
         if (match.find()) {
             return new Classification("missing_secret", "deploy", false, prioritizeEvidence(runnerOutput, match));
         }
-        if (match.usePattern(VULNERABILITY_LINE).reset().find()) {
-            return new Classification("dependency_vulnerability", "security", false, prioritizeEvidence(runnerOutput, match));
+        Matcher securityMatch = VULNERABILITY_LINE.matcher(runnerOutput);
+        while (securityMatch.find()) {
+            if (securityMatch.group(1) == null || !securityMatch.group(1).matches("0+")) {
+                return new Classification("dependency_vulnerability", "security", false,
+                        prioritizeEvidence(runnerOutput, securityMatch));
+            }
         }
         if (match.usePattern(PERMISSION_DENIED_LINE).reset().find()) {
             return new Classification("permission_denied", defaultStage, false, prioritizeEvidence(runnerOutput, match));

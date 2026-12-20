@@ -1,4 +1,4 @@
-# D1 bug report — worker pool double-claim suppresses first action
+# D1 bug report - worker pool double-claim suppresses first action
 
 Aryan's bug-fix sprint entry. The defect was reproduced on `681cb66`, the pushed C2 baseline commit. The fix and regression test are on `bugfix/operations-action-claim`.
 

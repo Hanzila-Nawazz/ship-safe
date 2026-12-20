@@ -21,6 +21,7 @@ public interface FixValidator {
      *
      * @param proposal non-null fix proposal
      * @return non-null {@link ValidationResult}
+     * @implNote Precondition: proposal describes candidate edits. Postcondition: returns validation result without modifying the repository.
      */
     ValidationResult validate(FixProposal proposal);
 }

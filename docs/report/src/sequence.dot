@@ -1,0 +1,24 @@
+digraph Sequence {
+ graph [rankdir=TB, bgcolor="white", pad=.15, nodesep=.65, ranksep=.36, splines=line];
+ node [fontname="DejaVu Sans", fontsize=11, shape=plaintext]; edge [fontname="DejaVu Sans", fontsize=11, color="#526b80"];
+ w [label="Worker", group=w]; e [label="Executor", group=e]; r [label="Run state", group=r]; g [label="GitHub", group=g];
+ {rank=same; w;e;r;g; w->e->r->g [style=invis]}
+ node [label="", shape=point, width=.04];
+w1 [group=w]; e1 [group=e]; r1 [group=r]; g1 [group=g];
+w2 [group=w]; e2 [group=e]; r2 [group=r]; g2 [group=g];
+w3 [group=w]; e3 [group=e]; r3 [group=r]; g3 [group=g];
+w4 [group=w]; e4 [group=e]; r4 [group=r]; g4 [group=g];
+w5 [group=w]; e5 [group=e]; r5 [group=r]; g5 [group=g];
+w6 [group=w]; e6 [group=e]; r6 [group=r]; g6 [group=g];
+w7 [group=w]; e7 [group=e]; r7 [group=r]; g7 [group=g];
+ {rank=same; w1;e1;r1;g1; w1->e1->r1->g1 [style=invis, weight=10]; w1->r1 [label="1. claim"]; e1->g1 [style=invis]}
+ {rank=same; w2;e2;r2;g2; w2->e2->r2->g2 [style=invis, weight=10]; w2->e2 [label="2. execute"]; r2->g2 [style=invis]}
+ {rank=same; w3;e3;r3;g3; w3->e3->r3->g3 [style=invis, weight=10]; e3->g3 [label="3. read live attempt"]; w3->e3 [style=invis]}
+ {rank=same; w4;e4;r4;g4; w4->e4->r4->g4 [style=invis, weight=10]; e4->g4 [label="4. request rerun"]; w4->e4 [style=invis]}
+ {rank=same; w5;e5;r5;g5; w5->e5->r5->g5 [style=invis, weight=10]; w5->r5 [label="5. record pending"]; r5->g5 [style=invis]}
+ {rank=same; w6;e6;r6;g6; w6->e6->r6->g6 [style=invis, weight=10]; e6->g6 [label="6. poll next attempt"]; w6->e6 [style=invis]}
+ {rank=same; w7;e7;r7;g7; w7->e7->r7->g7 [style=invis, weight=10]; e7->r7 [label="7. record terminal"]; r7->g7 [style=invis]}
+ edge [style=dashed, arrowhead=none, color="#9caab6", weight=100];
+ w->w1->w2->w3->w4->w5->w6->w7; e->e1->e2->e3->e4->e5->e6->e7;
+ r->r1->r2->r3->r4->r5->r6->r7; g->g1->g2->g3->g4->g5->g6->g7;
+}

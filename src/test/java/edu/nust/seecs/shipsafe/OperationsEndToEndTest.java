@@ -18,7 +18,6 @@ import edu.nust.seecs.shipsafe.state.ActionOutcome;
 import edu.nust.seecs.shipsafe.state.RunKey;
 import edu.nust.seecs.shipsafe.state.RunStateRepository;
 import edu.nust.seecs.shipsafe.state.RunStatus;
-import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -26,6 +25,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -144,7 +145,7 @@ class OperationsEndToEndTest {
 
             @Override
             public RunAttemptStatus fetchRunAttemptStatus(String repository, String runId) {
-                return new RunAttemptStatus(2, "completed", "success");
+                return new RunAttemptStatus(1 + reruns.get(), "completed", reruns.get() == 0 ? "failure" : "success");
             }
         };
     }

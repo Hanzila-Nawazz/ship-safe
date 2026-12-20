@@ -24,11 +24,17 @@ public record ActionOutcome(
         Instant recordedAt) {
 
     /**
-     * Validates all fields and sanitizes the summary text.
+     * Validates all fields and sanitizes summary and escalation text.
      *
+     * @param runKey non-null run identifier
+     * @param ruleName non-blank matched DSL rule name or {@code DEFAULT}
+     * @param action non-null typed action associated with this outcome
+     * @param status non-null resulting run status
+     * @param summary non-blank sanitized explanation of what occurred
+     * @param recordedAt non-null timestamp when the outcome was recorded
      * @throws IllegalArgumentException if any required field is missing or blank
      * @implNote Precondition: all parameters are non-null and {@code ruleName}/{@code summary}
-     * contain visible text. Postcondition: {@code summary} is sanitized and bounded.
+     * contain visible text. Postcondition: summary and any escalation message are sanitized and bounded.
      */
     public ActionOutcome {
         if (runKey == null) {
@@ -49,6 +55,10 @@ public record ActionOutcome(
         }
         if (recordedAt == null) {
             throw new IllegalArgumentException("recordedAt must not be null");
+        }
+        if (action instanceof Action.Escalate escalation) {
+            String message = EvidenceSanitizer.sanitize(escalation.message());
+            action = new Action.Escalate(message.isBlank() ? "Escalated" : message);
         }
         ruleName = ruleName.strip();
         summary = sanitized;

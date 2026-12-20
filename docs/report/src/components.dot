@@ -1,0 +1,12 @@
+digraph Flow {
+ graph [rankdir=TB, bgcolor="white", pad=.15, nodesep=.35, ranksep=.36];
+ node [shape=box, style="rounded,filled", fillcolor="#eff5fa", color="#526b80", fontname="DejaVu Sans", fontsize=13];
+ edge [fontname="DejaVu Sans", fontsize=11, color="#526b80"];
+ logs [label="GitHub Actions / saved logs"]; classifier [label="FailureSource + LogClassifier\nTelemetryNormalizer / EvidenceSanitizer"];
+ queue [label="Immutable FailureEvent\nFailureEventQueue"]; parser [label="Policy DSL\nANTLR + custom visitor"]; rules [label="RuleSet / typed AST"];
+ worker [label="IncidentWorkerPool\nDslRuleEngine"]; decision [label="Decision"]; executor [label="GuardedActionExecutor"];
+ state [label="RunStateRepository\nclaims / audit outcomes"]; github [label="GitHub client / repair gateway"]; advice [label="IncidentAdviser\nevidence-linked suggestions"];
+ logs -> classifier -> queue -> worker -> decision -> executor -> github;
+ parser -> rules -> worker; worker -> state [label="claim"]; executor -> state [label="record / follow-up"]; decision -> advice [label="escalation"];
+ {rank=same; parser; queue} {rank=same; rules; worker} {rank=same; executor; advice}
+}

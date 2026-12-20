@@ -13,6 +13,9 @@ public record Decision(String ruleName, Action action, String reason) {
     /**
      * Rejects incomplete decisions before an executor can receive them.
      *
+     * @param ruleName matched DSL rule name, or DEFAULT when none matches
+     * @param action typed requested action; constructing a decision has no side effect
+     * @param reason brief evidence-based explanation for the chosen action
      * @throws IllegalArgumentException if a required field is missing or blank
      * @implNote Precondition: reason contains no secret values. Postcondition:
      * all components are non-null and the text components are non-blank.
